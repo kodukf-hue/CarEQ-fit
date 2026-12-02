@@ -1,0 +1,2554 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="application-name" content="CarEQ Fit" />
+  <meta name="apple-mobile-web-app-title" content="CarEQ Fit" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#FAF8F5" />
+  <title>카EQ 핏 (CarEQ Fit) — 차량 순정 오디오 음향 튜너</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter + Noto Sans KR / JP / Arabic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans Arabic', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            atelierBg: '#FAF8F5',
+            atelierCard: '#FFFFFF',
+            atelierSoft: '#F2EFE9',
+            atelierBorder: '#E5DFD5',
+            inkPrimary: '#1E1D1B',
+            inkSecondary: '#5C5852',
+            inkMuted: '#8C867E',
+            bronze: '#8C6239',
+            bronzeHover: '#734F2C',
+            bronzeSoft: '#F5ECE2',
+            sage: '#2E7D5B',
+            sageSoft: '#E6F3ED',
+            coral: '#C84B31',
+            coralSoft: '#FBECE8',
+            slateBlue: '#3B6E8C',
+          },
+          boxShadow: {
+            atelier: '0 8px 28px -8px rgba(30, 29, 27, 0.08)',
+            bronzeGlow: '0 8px 20px -6px rgba(140, 98, 57, 0.35)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1E1D1B;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Animated SVG stroke for Harman intro curve */
+    @keyframes drawCurve {
+      from { stroke-dashoffset: 460; }
+      to { stroke-dashoffset: 0; }
+    }
+    .animate-draw-curve {
+      stroke-dasharray: 460;
+      stroke-dashoffset: 460;
+      animation: drawCurve 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Tactile fader detent ticks */
+    .fader-track {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(30, 29, 27, 0.12) 0px,
+        rgba(30, 29, 27, 0.12) 1px,
+        transparent 1px,
+        transparent 10px
+      );
+    }
+
+    .screen-panel {
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center selection:bg-bronze/20 selection:text-bronze">
+
+  <!-- Main Responsive Container -->
+  <div class="w-full max-w-lg min-h-screen flex flex-col px-4 py-4 sm:px-6 sm:py-6">
+
+    <!-- Persistent Header Bar -->
+    <header class="flex items-center justify-between gap-2 pb-4 border-b border-atelierBorder">
+      <button id="btn-logo-home" type="button" class="flex items-center gap-2.5 text-start group focus:outline-none min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-bronze flex items-center justify-center shadow-bronzeGlow shrink-0 group-active:scale-95 transition-transform">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h3l2.5-6 3.5 12 3.5-9 2.5 3H21" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 id="hdr-brand-name" class="text-sm sm:text-base font-extrabold tracking-tight text-inkPrimary truncate">카EQ 핏 (CarEQ Fit)</h1>
+          <p id="hdr-subtitle" class="text-[11px] text-inkSecondary truncate">차량 순정 오디오 음향 튜너</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Revisit Principle Briefing Pill Button -->
+        <button id="btn-open-theory" type="button"
+          class="px-3 py-1.5 rounded-full bg-bronzeSoft hover:bg-bronze/15 border border-bronze/25 text-[11px] font-bold text-bronze transition-colors">
+          원리 보기
+        </button>
+
+        <!-- 8-Language Selector Dropdown -->
+        <div class="relative">
+          <label for="lang-select" class="sr-only">Language</label>
+          <select id="lang-select"
+            class="appearance-none bg-atelierCard hover:bg-atelierSoft border border-atelierBorder text-inkPrimary text-xs font-semibold rounded-xl ps-2.5 pe-7 py-1.5 focus:outline-none focus:border-bronze cursor-pointer transition-colors shadow-sm">
+            <option value="ko">🇰🇷 한국어</option>
+            <option value="en">🇺🇸 English</option>
+            <option value="es">🇪🇸 Español</option>
+            <option value="ja">🇯🇵 日本語</option>
+            <option value="de">🇩🇪 Deutsch</option>
+            <option value="fr">🇫🇷 Français</option>
+            <option value="pt">🇧🇷 Português</option>
+            <option value="ar">🇸🇦 العربية</option>
+          </select>
+          <span class="pointer-events-none absolute inset-y-0 end-2 flex items-center text-inkMuted text-[10px]">▾</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Non-blocking Toast Banner -->
+    <div id="studio-toast" role="status" aria-live="polite"
+      class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm px-4 py-3 rounded-2xl bg-inkPrimary text-white text-xs font-medium shadow-atelier flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+      <span id="studio-toast-text" class="leading-snug"></span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 0: HARMAN IN-CAR TARGET PRINCIPLE BRIEFING (MANUAL ADVANCE)    -->
+    <!-- ===================================================================== -->
+    <main id="screen-0" class="screen-panel flex-1 flex flex-col justify-between py-5 gap-5">
+      <section class="bg-atelierCard border border-atelierBorder rounded-3xl p-5 sm:p-6 shadow-atelier flex flex-col gap-4">
+        <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-bronzeSoft border border-bronze/20">
+          <span class="w-1.5 h-1.5 rounded-full bg-bronze"></span>
+          <span id="intro-badge" class="text-[11px] font-bold text-bronze">하만 인카 타겟 (Harman In-Car Target)</span>
+        </div>
+
+        <h2 id="intro-title" class="text-xl sm:text-2xl font-extrabold text-inkPrimary leading-snug">
+          왜 일직선(Flat)이 아니라 ‘하만 타겟’ 곡선일까요?
+        </h2>
+
+        <p id="intro-desc" class="text-xs sm:text-sm text-inkSecondary leading-relaxed">
+          자동차 실내는 도로 주행 소음과 유리 반사 때문에 측정 그래프가 일직선이면 소리가 날카롭고 가볍게 들립니다. 전 세계 음향 표준인 하만 타겟은 저음에 단단한 무게감을 더하고 고역 반사를 부드럽게 정돈해 오래 들어도 편안하고 입체적인 사운드를 만듭니다.
+        </p>
+
+        <!-- Animated Curve Comparison Graphic -->
+        <div class="bg-atelierBg border border-atelierBorder rounded-2xl p-4 flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold">
+            <span class="flex items-center gap-1.5 text-coral">
+              <span class="w-3.5 h-0.5 border-t-2 border-dashed border-coral inline-block"></span>
+              <span id="intro-legend-flat">일직선 Flat (차량 내 날카로움)</span>
+            </span>
+            <span class="flex items-center gap-1.5 text-bronze">
+              <span class="w-3.5 h-1 rounded-full bg-bronze inline-block"></span>
+              <span id="intro-legend-harman">하만 인카 타겟 (이상적 밸런스)</span>
+            </span>
+          </div>
+
+          <svg viewBox="0 0 360 135" class="w-full h-32 overflow-visible" aria-label="Harman In-Car Target Curve Comparison">
+            <!-- Subtle Grid Lines -->
+            <line x1="28" y1="25" x2="345" y2="25" stroke="#E5DFD5" stroke-width="1" />
+            <line x1="28" y1="65" x2="345" y2="65" stroke="#E5DFD5" stroke-width="1" />
+            <line x1="28" y1="105" x2="345" y2="105" stroke="#E5DFD5" stroke-width="1" />
+
+            <!-- Flat Red Dashed Reference Line -->
+            <line x1="32" y1="65" x2="340" y2="65" stroke="#C84B31" stroke-width="2" stroke-dasharray="5 5" opacity="0.85" />
+
+            <!-- Harman Target Warm Bronze Curve -->
+            <path id="intro-harman-path"
+              d="M 32 36 C 75 36, 105 56, 155 64 C 210 70, 265 76, 340 94"
+              fill="none" stroke="#8C6239" stroke-width="3.5" stroke-linecap="round"
+              class="animate-draw-curve" />
+
+            <!-- Frequency Axis Labels -->
+            <text x="32" y="124" fill="#8C867E" font-size="10" font-family="Inter, sans-serif">40Hz</text>
+            <text x="145" y="124" fill="#8C867E" font-size="10" font-family="Inter, sans-serif">500Hz</text>
+            <text x="245" y="124" fill="#8C867E" font-size="10" font-family="Inter, sans-serif">3kHz</text>
+            <text x="318" y="124" fill="#8C867E" font-size="10" font-family="Inter, sans-serif">16kHz</text>
+          </svg>
+        </div>
+
+        <!-- 3 Key Pillars -->
+        <div class="grid grid-cols-3 gap-2 pt-0.5">
+          <div class="bg-atelierSoft border border-atelierBorder/80 rounded-2xl p-2.5 text-center">
+            <div class="text-bronze text-xs font-extrabold">+4.5 dB</div>
+            <div id="intro-pillar-1" class="text-[10.5px] text-inkSecondary mt-0.5 leading-tight">노면 소음 보상</div>
+          </div>
+          <div class="bg-atelierSoft border border-atelierBorder/80 rounded-2xl p-2.5 text-center">
+            <div class="text-sage text-xs font-extrabold">Clear Vocal</div>
+            <div id="intro-pillar-2" class="text-[10.5px] text-inkSecondary mt-0.5 leading-tight">보컬 명료도 확보</div>
+          </div>
+          <div class="bg-atelierSoft border border-atelierBorder/80 rounded-2xl p-2.5 text-center">
+            <div class="text-slateBlue text-xs font-extrabold">-3.5 dB</div>
+            <div id="intro-pillar-3" class="text-[10.5px] text-inkSecondary mt-0.5 leading-tight">유리 반사 피로 감소</div>
+          </div>
+        </div>
+
+        <!-- Primary CTA Button inside Card Bottom -->
+        <button id="btn-start-now" type="button"
+          class="w-full mt-1 py-3.5 rounded-2xl bg-bronze hover:bg-bronzeHover text-white font-extrabold text-sm shadow-bronzeGlow active:scale-[0.99] transition-all">
+          설정하러 가기 →
+        </button>
+      </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 1: INTUITIVE BAND SELECTION (VISUAL SLIDER CARDS)              -->
+    <!-- ===================================================================== -->
+    <main id="screen-1" class="screen-panel hidden flex-1 flex flex-col justify-between py-5 gap-5">
+      <div class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1.5">
+          <span id="s1-step-tag" class="text-[11px] font-bold uppercase tracking-wider text-bronze">STEP 1 · 차량 EQ 구성 선택</span>
+          <h2 id="s1-title" class="text-xl font-extrabold text-inkPrimary leading-snug">
+            내 차 오디오 설정 화면에 조절 막대(눈금)가 몇 개 있나요?
+          </h2>
+          <p id="s1-subtitle" class="text-xs text-inkSecondary leading-relaxed">
+            차량 디스플레이의 ‘사운드 / 음질 설정’ 메뉴에 보이는 조절 바 개수를 그림과 비교해 선택하세요.
+          </p>
+        </div>
+
+        <!-- Primary 2 Cards: 3-Band (Most Common) & 2-Band -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- 3-Band Preset Card -->
+          <button type="button" data-band-preset="3"
+            class="band-card group text-start bg-atelierCard hover:bg-bronzeSoft/40 border-2 border-bronze/55 hover:border-bronze rounded-3xl p-4 shadow-atelier transition-all active:scale-[0.98] flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span id="s1-badge-common" class="inline-block px-2.5 py-0.5 rounded-full bg-bronzeSoft text-bronze text-[10.5px] font-bold mb-1.5">
+                  가장 흔함
+                </span>
+                <h3 id="s1-b3-title" class="text-base font-extrabold text-inkPrimary">3밴드 EQ</h3>
+                <p id="s1-b3-desc" class="text-xs text-inkSecondary mt-0.5">저음 · 중음 · 고음 (3개 막대)</p>
+              </div>
+              <span class="w-7 h-7 rounded-full bg-bronzeSoft text-bronze flex items-center justify-center text-sm font-bold group-hover:translate-x-0.5 transition-transform">→</span>
+            </div>
+
+            <!-- Visual Mini Car Screen Slider Illustration (3 Bars) -->
+            <div class="bg-atelierBg border border-atelierBorder rounded-2xl p-3 flex items-center justify-around">
+              <div class="flex flex-col items-center gap-1.5">
+                <div class="w-2 h-11 rounded-full bg-atelierBorder relative flex justify-center">
+                  <div class="w-4 h-2.5 rounded-full bg-bronze absolute top-2 shadow-sm"></div>
+                </div>
+                <span class="text-[10px] font-bold text-inkSecondary">LOW</span>
+              </div>
+              <div class="flex flex-col items-center gap-1.5">
+                <div class="w-2 h-11 rounded-full bg-atelierBorder relative flex justify-center">
+                  <div class="w-4 h-2.5 rounded-full bg-inkSecondary absolute top-4 shadow-sm"></div>
+                </div>
+                <span class="text-[10px] font-bold text-inkSecondary">MID</span>
+              </div>
+              <div class="flex flex-col items-center gap-1.5">
+                <div class="w-2 h-11 rounded-full bg-atelierBorder relative flex justify-center">
+                  <div class="w-4 h-2.5 rounded-full bg-bronze absolute top-3 shadow-sm"></div>
+                </div>
+                <span class="text-[10px] font-bold text-inkSecondary">HIGH</span>
+              </div>
+            </div>
+          </button>
+
+          <!-- 2-Band Preset Card -->
+          <button type="button" data-band-preset="2"
+            class="band-card group text-start bg-atelierCard hover:bg-atelierSoft/60 border border-atelierBorder hover:border-bronze rounded-3xl p-4 shadow-atelier transition-all active:scale-[0.98] flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span id="s1-badge-simple" class="inline-block px-2.5 py-0.5 rounded-full bg-atelierSoft text-inkSecondary text-[10.5px] font-bold mb-1.5">
+                  기본형 오디오
+                </span>
+                <h3 id="s1-b2-title" class="text-base font-extrabold text-inkPrimary">2밴드 EQ</h3>
+                <p id="s1-b2-desc" class="text-xs text-inkSecondary mt-0.5">저음 · 고음 (2개 막대)</p>
+              </div>
+              <span class="w-7 h-7 rounded-full bg-atelierSoft text-inkSecondary flex items-center justify-center text-sm font-bold group-hover:text-bronze transition-colors">→</span>
+            </div>
+
+            <!-- Visual Mini Car Screen Slider Illustration (2 Bars) -->
+            <div class="bg-atelierBg border border-atelierBorder rounded-2xl p-3 flex items-center justify-evenly">
+              <div class="flex flex-col items-center gap-1.5">
+                <div class="w-2 h-11 rounded-full bg-atelierBorder relative flex justify-center">
+                  <div class="w-4 h-2.5 rounded-full bg-bronze absolute top-6 shadow-sm"></div>
+                </div>
+                <span class="text-[10px] font-bold text-inkSecondary">BASS</span>
+              </div>
+              <div class="flex flex-col items-center gap-1.5">
+                <div class="w-2 h-11 rounded-full bg-atelierBorder relative flex justify-center">
+                  <div class="w-4 h-2.5 rounded-full bg-bronze absolute top-2.5 shadow-sm"></div>
+                </div>
+                <span class="text-[10px] font-bold text-inkSecondary">TREBLE</span>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Expandable Accordion for 5-Band & 7-Band -->
+        <div class="bg-atelierCard border border-atelierBorder rounded-2xl overflow-hidden shadow-sm">
+          <button id="btn-toggle-more-bands" type="button" aria-expanded="false"
+            class="w-full px-4 py-3.5 flex items-center justify-between text-xs font-bold text-inkPrimary hover:bg-atelierSoft/60 transition-colors">
+            <span id="s1-more-label">조절 막대가 5개 또는 7개인가요?</span>
+            <span id="s1-more-arrow" class="text-bronze transition-transform duration-200">▾</span>
+          </button>
+
+          <div id="more-bands-panel" class="hidden px-4 pb-4 pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-atelierBorder">
+            <!-- 5-Band Card -->
+            <button type="button" data-band-preset="5"
+              class="band-card text-start bg-atelierBg hover:bg-bronzeSoft/40 border border-atelierBorder hover:border-bronze rounded-2xl p-3.5 transition-all active:scale-[0.98] flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h4 id="s1-b5-title" class="text-sm font-extrabold text-inkPrimary">5밴드 EQ</h4>
+                  <p id="s1-b5-desc" class="text-[11px] text-inkSecondary">테슬라 · 최신 인포테인먼트</p>
+                </div>
+                <span class="text-xs font-bold text-bronze">→</span>
+              </div>
+              <div class="flex items-center justify-between px-2 py-2 rounded-xl bg-atelierCard border border-atelierBorder">
+                <div class="w-1.5 h-8 rounded-full bg-atelierBorder relative flex justify-center"><div class="w-3 h-2 rounded-full bg-bronze absolute top-1.5"></div></div>
+                <div class="w-1.5 h-8 rounded-full bg-atelierBorder relative flex justify-center"><div class="w-3 h-2 rounded-full bg-inkSecondary absolute top-4"></div></div>
+                <div class="w-1.5 h-8 rounded-full bg-atelierBorder relative flex justify-center"><div class="w-3 h-2 rounded-full bg-inkSecondary absolute top-3"></div></div>
+                <div class="w-1.5 h-8 rounded-full bg-atelierBorder relative flex justify-center"><div class="w-3 h-2 rounded-full bg-bronze absolute top-2"></div></div>
+                <div class="w-1.5 h-8 rounded-full bg-atelierBorder relative flex justify-center"><div class="w-3 h-2 rounded-full bg-bronze absolute top-5"></div></div>
+              </div>
+            </button>
+
+            <!-- 7-Band Card -->
+            <button type="button" data-band-preset="7"
+              class="band-card text-start bg-atelierBg hover:bg-bronzeSoft/40 border border-atelierBorder hover:border-bronze rounded-2xl p-3.5 transition-all active:scale-[0.98] flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h4 id="s1-b7-title" class="text-sm font-extrabold text-inkPrimary">7밴드 EQ</h4>
+                  <p id="s1-b7-desc" class="text-[11px] text-inkSecondary">프리미엄 · 다단 그래픽 EQ</p>
+                </div>
+                <span class="text-xs font-bold text-bronze">→</span>
+              </div>
+              <div class="flex items-center justify-between px-1.5 py-2 rounded-xl bg-atelierCard border border-atelierBorder">
+                <div class="w-1 h-8 rounded-full bg-atelierBorder relative flex justify-center"><div class="w-2.5 h-2 rounded-full bg-bronze absolute top-1"></div></div>
+                <div class="w-1 h-8 rounded-full bg-atelierBorder relative flex justify-center"><div class="w-2.5 h-2 rounded-full bg-bronze absolute top-2.5"></div></div>
+                <div class="w-1 h-8 rounded-full bg-atelierBorder relative flex justify-center"><div class="w-2.5 h-2 rounded-full bg-inkSecondary absolute top-4.5"></div></div>
+                <div class="w-1 h-8 rounded-full bg-atelierBorder relative flex justify-center"><div class="w-2.5 h-2 rounded-full bg-inkSecondary absolute top-3"></div></div>
+                <div class="w-1 h-8 rounded-full bg-atelierBorder relative flex justify-center"><div class="w-2.5 h-2 rounded-full bg-bronze absolute top-2"></div></div>
+                <div class="w-1 h-8 rounded-full bg-atelierBorder relative flex justify-center"><div class="w-2.5 h-2 rounded-full bg-inkSecondary absolute top-3.5"></div></div>
+                <div class="w-1 h-8 rounded-full bg-atelierBorder relative flex justify-center"><div class="w-2.5 h-2 rounded-full bg-bronze absolute top-5"></div></div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtle Reassurance Footer Note -->
+      <div class="bg-atelierCard border border-atelierBorder rounded-2xl p-3.5 flex items-center gap-3 shadow-sm">
+        <span class="w-8 h-8 rounded-xl bg-sageSoft text-sage flex items-center justify-center text-sm font-bold shrink-0">✓</span>
+        <p id="s1-footer-note" class="text-[11.5px] text-inkSecondary leading-snug">
+          외부 서버 전송 없이 스마트폰 마이크와 브라우저 자체 연산만으로 10초 만에 분석합니다.
+        </p>
+      </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 2: 10-SEC MMM SPATIAL MEASUREMENT & REAL-TIME dB VOLUME GUIDE  -->
+    <!-- ===================================================================== -->
+    <main id="screen-2" class="screen-panel hidden flex-1 flex flex-col justify-between py-4 gap-3.5">
+      <div class="flex flex-col gap-3">
+        <!-- Back & Selected Preset Pill -->
+        <div class="flex items-center justify-between">
+          <button id="btn-back-to-s1" type="button"
+            class="px-3 py-1.5 rounded-xl bg-atelierCard hover:bg-atelierSoft border border-atelierBorder text-xs font-semibold text-inkPrimary transition-colors">
+            ← 밴드 다시 선택
+          </button>
+          <span id="s2-selected-badge" class="px-3 py-1 rounded-full bg-bronzeSoft border border-bronze/25 text-bronze text-xs font-bold">
+            3밴드 EQ 선택됨
+          </span>
+        </div>
+
+        <!-- Pause Music Reminder Banner -->
+        <div class="px-3.5 py-2.5 rounded-2xl bg-bronzeSoft border border-bronze/25 flex items-center gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-bronze/15 text-bronze flex items-center justify-center shrink-0 text-xs font-bold">❚❚</span>
+          <p id="s2-pause-reminder" class="text-[11.5px] text-inkPrimary leading-snug">
+            측정 전 <strong>기존 음악·라디오를 멈추고</strong>, 차량 EQ는 모두 <strong>0(기본)</strong>으로 두세요.
+          </p>
+        </div>
+
+        <!-- 2-Tab Mode Selector: Standard (Wired/CarPlay) vs FM Radio (Bluetooth) -->
+        <div class="bg-atelierSoft border border-atelierBorder rounded-2xl p-1.5 grid grid-cols-2 gap-1.5">
+          <button id="tab-mode-default" type="button"
+            class="py-2 px-2.5 rounded-xl bg-bronze text-white font-extrabold text-xs shadow-sm transition-all text-center">
+            기본 (유선 추천)
+          </button>
+          <button id="tab-mode-fm" type="button"
+            class="py-2 px-2.5 rounded-xl bg-transparent text-inkSecondary hover:text-inkPrimary font-bold text-xs transition-all text-center">
+            FM 라디오 (블루투스용)
+          </button>
+        </div>
+        <p id="s2-mode-desc" class="text-[11px] text-inkSecondary px-1 leading-snug">
+          폰과 차량이 케이블(안드로이드 오토·카플레이·AUX)로 연결된 상태에 적합합니다. 앱이 직접 테스트음을 재생합니다.
+        </p>
+
+        <!-- Real-Time Microphone dB Volume Level Meter -->
+        <section aria-label="Real-time Volume Guide" class="bg-atelierCard border border-atelierBorder rounded-2xl p-3.5 shadow-atelier flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="vol-meter-title" class="text-xs font-bold text-inkPrimary truncate">실시간 볼륨 가이드</span>
+              <span id="vol-db-badge" class="px-2 py-0.5 rounded-full bg-atelierSoft text-inkSecondary text-[10.5px] font-bold tabular-nums">-- dB</span>
+            </div>
+            <button id="btn-vol-precheck" type="button"
+              class="px-3 py-1.5 rounded-xl bg-bronzeSoft hover:bg-bronze/15 border border-bronze/25 text-[11px] font-bold text-bronze transition-colors flex items-center gap-1.5 shrink-0">
+              <span id="vol-precheck-dot" class="w-1.5 h-1.5 rounded-full bg-inkMuted"></span>
+              <span id="vol-precheck-label">볼륨 미리 맞추기</span>
+            </button>
+          </div>
+
+          <!-- Horizontal Level Bar with Highlighted 65-75dB Target Zone -->
+          <div class="relative w-full h-3.5 rounded-full bg-atelierSoft border border-atelierBorder overflow-hidden">
+            <div class="absolute top-0 bottom-0 left-[40%] w-[20%] bg-sage/20 border-x border-sage/70 pointer-events-none z-10"></div>
+            <div id="vol-level-fill" class="h-full w-0 rounded-full bg-inkMuted transition-all duration-100"></div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span id="vol-status-text" class="text-inkSecondary font-medium truncate">버튼을 눌러 테스트음으로 적정 볼륨을 맞춰보세요</span>
+            <span id="vol-target-tag" class="text-[10px] font-bold text-sage shrink-0">적정 65~75dB</span>
+          </div>
+        </section>
+
+        <!-- Figure-8 (∞) Spatial Measurement Stage + Circular Countdown + Live RTA -->
+        <section class="bg-atelierCard border border-atelierBorder rounded-3xl p-4 shadow-atelier flex flex-col items-center gap-3">
+          <div class="w-full flex items-center justify-between gap-2">
+            <span id="s2-fig8-title" class="text-xs font-bold text-inkPrimary">얼굴 앞 25~30cm에서 8자(∞)로 천천히 흔들기</span>
+            <!-- Circular Countdown Ring -->
+            <div class="relative w-11 h-11 flex items-center justify-center shrink-0">
+              <svg class="w-11 h-11 -rotate-90" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="20" fill="none" stroke="#EAE4DA" stroke-width="3.5" />
+                <circle id="measure-ring" cx="24" cy="24" r="20" fill="none" stroke="#8C6239" stroke-width="3.5"
+                  stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="0" />
+              </svg>
+              <span id="measure-timer-text" class="absolute text-xs font-extrabold text-inkPrimary tabular-nums">10s</span>
+            </div>
+          </div>
+
+          <!-- Animated Figure-8 Path SVG -->
+          <div class="w-full bg-atelierBg border border-atelierBorder rounded-2xl py-2.5 px-3 flex flex-col items-center gap-2">
+            <svg viewBox="0 0 260 88" class="w-full max-w-[240px] h-20 overflow-visible" aria-label="Figure-8 Motion Guide">
+              <path d="M 130 44 C 95 10, 35 10, 35 44 C 35 78, 95 78, 130 44 C 165 10, 225 10, 225 44 C 225 78, 165 78, 130 44 Z"
+                fill="none" stroke="#D5CEC2" stroke-width="3" stroke-dasharray="4 4" />
+              <g id="fig8-puck" transform="translate(130, 44)">
+                <circle r="13" fill="rgba(140, 98, 57, 0.18)" />
+                <rect x="-6" y="-10" width="12" height="20" rx="3" fill="#8C6239" stroke="#FFFFFF" stroke-width="1.5" />
+              </g>
+            </svg>
+            <p id="s2-fig8-hint" class="text-[11px] text-inkSecondary text-center">
+              운전석 머리 위치 주변의 공간 평균 음향을 10초 동안 정밀 수집합니다.
+            </p>
+          </div>
+
+          <!-- Live RTA Visualizer Canvas -->
+          <div class="w-full h-16 rounded-2xl bg-atelierBg border border-atelierBorder overflow-hidden p-1.5">
+            <canvas id="rta-canvas" class="w-full h-full block"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <!-- Action Buttons: Start 10s Measurement + Demo Data Preview -->
+      <div class="flex flex-col gap-2">
+        <button id="btn-start-measure" type="button"
+          class="w-full py-3.5 rounded-2xl bg-bronze hover:bg-bronzeHover text-white font-extrabold text-sm shadow-bronzeGlow active:scale-[0.99] transition-all">
+          10초 공간 측정 시작
+        </button>
+        <button id="btn-demo-preview" type="button"
+          class="w-full py-2.5 rounded-2xl bg-atelierCard hover:bg-atelierSoft border border-atelierBorder text-xs font-semibold text-inkSecondary transition-colors">
+          데모 데이터로 결과 미리보기
+        </button>
+      </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 3: RESULT EQ, SCALE CONVERTER, CENTERING, REF AUDIO & REPORT   -->
+    <!-- ===================================================================== -->
+    <main id="screen-3" class="screen-panel hidden flex-1 flex flex-col gap-4 py-4">
+      <!-- Top Bar: Remeasure + Source Badge -->
+      <div class="flex items-center justify-between gap-2">
+        <button id="btn-remeasure" type="button"
+          class="px-3 py-1.5 rounded-xl bg-atelierCard hover:bg-atelierSoft border border-atelierBorder text-xs font-semibold text-inkPrimary transition-colors">
+          ← 다시 측정하기
+        </button>
+        <span id="s3-source-badge" class="px-3 py-1 rounded-full bg-sageSoft border border-sage/25 text-sage text-[11px] font-bold">
+          실측 분석 완료
+        </span>
+      </div>
+
+      <!-- Bluetooth HFP Narrowband Warning Banner -->
+      <div id="bt-hfp-warning" class="hidden rounded-2xl bg-coralSoft border border-coral/30 p-3.5 flex items-start gap-3">
+        <span class="w-6 h-6 rounded-full bg-coral/15 text-coral flex items-center justify-center font-extrabold text-xs shrink-0 mt-0.5">!</span>
+        <div class="flex-1 min-w-0">
+          <h3 id="bt-warn-title" class="text-xs font-extrabold text-coral">블루투스 통화 모드(HFP) 음질 제한 감지</h3>
+          <p id="bt-warn-desc" class="text-[11px] text-inkPrimary mt-1 leading-relaxed">
+            3.5kHz 이상 고음이 차단되어 측정되었습니다. 블루투스 연결 시에는 상단에서 <strong>‘FM 라디오 (블루투스용)’</strong> 모드를 선택하고 빈 주파수 잡음으로 측정하면 훨씬 정확합니다.
+          </p>
+        </div>
+      </div>
+
+      <!-- Recommended EQ Faders Card + Max Scale Converter -->
+      <section class="bg-atelierCard border border-atelierBorder rounded-3xl p-4 sm:p-5 shadow-atelier flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span id="s3-eq-tag" class="text-[10.5px] font-bold uppercase tracking-wider text-bronze">HARMAN TARGET OPTIMIZED</span>
+            <h2 id="s3-eq-title" class="text-base sm:text-lg font-extrabold text-inkPrimary">내 차 추천 EQ 설정값</h2>
+          </div>
+
+          <!-- Max Scale Selector Pills (±10, ±9, ±6, ±5) -->
+          <div class="flex items-center gap-1 bg-atelierSoft border border-atelierBorder p-1 rounded-xl" role="group" aria-label="Max EQ Scale">
+            <span id="s3-scale-label" class="text-[10px] font-semibold text-inkSecondary px-1.5">최대 눈금</span>
+            <button type="button" data-max-scale="10" class="scale-pill px-2 py-1 rounded-lg text-[11px] font-extrabold bg-bronze text-white transition-colors">±10</button>
+            <button type="button" data-max-scale="9" class="scale-pill px-2 py-1 rounded-lg text-[11px] font-bold text-inkSecondary hover:text-inkPrimary transition-colors">±9</button>
+            <button type="button" data-max-scale="6" class="scale-pill px-2 py-1 rounded-lg text-[11px] font-bold text-inkSecondary hover:text-inkPrimary transition-colors">±6</button>
+            <button type="button" data-max-scale="5" class="scale-pill px-2 py-1 rounded-lg text-[11px] font-bold text-inkSecondary hover:text-inkPrimary transition-colors">±5</button>
+          </div>
+        </div>
+
+        <p id="s3-eq-instruction" class="text-xs text-inkSecondary leading-snug">
+          차량 오디오 설정 화면에서 각 항목을 아래 숫자만큼 조절해 주세요.
+        </p>
+
+        <!-- Dynamic Tactile Fader Grid -->
+        <div id="eq-faders-grid" class="grid grid-cols-3 gap-2.5">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- 1-Person Driver Centering Tip Toggle -->
+        <div class="bg-atelierBg border border-atelierBorder rounded-2xl p-3.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span id="centering-title" class="text-xs font-extrabold text-inkPrimary">1인 운전자 센터링 팁</span>
+                <span class="px-2 py-0.5 rounded-full bg-bronzeSoft text-bronze text-[10px] font-bold">Balance</span>
+              </div>
+              <p id="centering-sub" class="text-[11px] text-inkSecondary mt-0.5 truncate">혼자 운전할 때 보컬을 대시보드 정중앙에 모읍니다</p>
+            </div>
+            <button id="btn-toggle-centering" type="button" role="switch" aria-checked="false"
+              class="w-11 h-6 rounded-full bg-atelierBorder p-0.5 transition-colors shrink-0 flex items-center">
+              <span id="centering-knob" class="w-[18px] h-[18px] rounded-full bg-white shadow transition-transform duration-200"></span>
+            </button>
+          </div>
+
+          <div id="centering-detail-box" class="hidden pt-2 border-t border-atelierBorder text-xs text-inkPrimary leading-relaxed">
+            <!-- Dynamically updated -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 16-Second Reference Test Audio Player -->
+      <section class="bg-atelierCard border border-atelierBorder rounded-3xl p-4 shadow-atelier flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button id="btn-ref-play" type="button" aria-label="Play or Pause Reference Track"
+              class="w-11 h-11 rounded-full bg-bronze hover:bg-bronzeHover text-white flex items-center justify-center shadow-bronzeGlow active:scale-95 transition-all shrink-0">
+              <svg id="ref-icon-play" class="w-4 h-4 translate-x-0.5" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M4 2.8a.6.6 0 0 1 .9-.52l8.4 5.2a.6.6 0 0 1 0 1.04l-8.4 5.2A.6.6 0 0 1 4 13.2V2.8z" />
+              </svg>
+              <svg id="ref-icon-pause" class="hidden w-4 h-4" fill="currentColor" viewBox="0 0 16 16">
+                <rect x="3.5" y="2.8" width="3" height="10.4" rx="1" />
+                <rect x="9.5" y="2.8" width="3" height="10.4" rx="1" />
+              </svg>
+            </button>
+
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h3 id="ref-title" class="text-xs sm:text-sm font-extrabold text-inkPrimary truncate">세팅 전후 체감 확인 사운드</h3>
+                <span id="ref-loop-badge" class="px-2 py-0.5 rounded-full bg-sageSoft text-sage text-[10px] font-bold shrink-0">16초 반복</span>
+                <span id="ref-live-db-pill" class="hidden px-2 py-0.5 rounded-full bg-atelierSoft text-inkSecondary text-[10px] font-bold tabular-nums shrink-0">-- dB</span>
+              </div>
+              <p id="ref-subtitle" class="text-[11px] text-inkSecondary mt-0.5 truncate">어쿠스틱 베이스 · 보컬 하모니 · 고역 심벌</p>
+            </div>
+          </div>
+
+          <span id="ref-time-label" class="text-[11px] font-bold text-inkSecondary tabular-nums shrink-0">0:00 / 0:16</span>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-1.5 rounded-full bg-atelierSoft overflow-hidden">
+          <div id="ref-progress-fill" class="h-full w-0 rounded-full bg-bronze transition-all duration-100"></div>
+        </div>
+
+        <!-- Optimal Volume Reminder -->
+        <p id="ref-vol-guide" class="text-[11px] text-inkPrimary leading-relaxed bg-atelierBg px-3 py-2.5 rounded-2xl border border-atelierBorder">
+          측정할 때 맞춘 볼륨 그대로(대화 시 목소리를 살짝 높여야 하는 크기) 들어보세요. 볼륨이 너무 작으면 저음 정돈과 보컬 선명도 차이가 잘 드러나지 않습니다. 재생 중 차량 EQ의 <strong>기본값(0)</strong>과 <strong>추천값</strong>을 번갈아 눌러 비교해 보세요.
+        </p>
+      </section>
+
+      <!-- Dynamic Car Acoustic Diagnosis Report -->
+      <section class="bg-atelierCard border border-atelierBorder rounded-3xl p-4 sm:p-5 shadow-atelier flex flex-col gap-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-xl bg-bronzeSoft text-bronze flex items-center justify-center text-xs font-extrabold">✦</span>
+            <h3 id="report-card-title" class="text-sm sm:text-base font-extrabold text-inkPrimary">내 차 음향 진단 리포트</h3>
+          </div>
+          <span id="report-score-pill" class="px-2.5 py-1 rounded-full bg-sageSoft text-sage text-[11px] font-bold">밸런스 개선 +38%</span>
+        </div>
+
+        <!-- 1. What was the issue? -->
+        <div class="bg-atelierBg border border-atelierBorder rounded-2xl p-3.5 flex flex-col gap-1.5">
+          <span id="report-sec1-label" class="text-[11px] font-extrabold text-coral">1. 무엇이 문제였나요? (실측 분석)</span>
+          <p id="report-issue-text" class="text-xs text-inkPrimary leading-relaxed"></p>
+        </div>
+
+        <!-- 2. Expected Improvements -->
+        <div class="bg-atelierBg border border-atelierBorder rounded-2xl p-3.5 flex flex-col gap-2">
+          <span id="report-sec2-label" class="text-[11px] font-extrabold text-sage">2. 설정 적용 후 이렇게 달라집니다</span>
+          <ul id="report-benefits-list" class="flex flex-col gap-1.5 text-xs text-inkPrimary leading-relaxed">
+            <!-- Populated dynamically -->
+          </ul>
+        </div>
+
+        <!-- 3. Listening Comparison Guide -->
+        <div class="bg-bronzeSoft/70 border border-bronze/20 rounded-2xl p-3.5 flex flex-col gap-1">
+          <span id="report-sec3-label" class="text-[11px] font-extrabold text-bronze">3. 청감 테스트 가이드</span>
+          <p id="report-listen-text" class="text-xs text-inkPrimary leading-relaxed"></p>
+        </div>
+      </section>
+
+      <!-- Collapsible Frequency Response Graph (40Hz - 16kHz Log Scale) -->
+      <section class="bg-atelierCard border border-atelierBorder rounded-3xl overflow-hidden shadow-atelier">
+        <button id="btn-toggle-graph" type="button" aria-expanded="false"
+          class="w-full px-4 py-3.5 flex items-center justify-between text-xs font-extrabold text-inkPrimary hover:bg-atelierSoft/60 transition-colors">
+          <span id="graph-toggle-title">주파수 응답 비교 그래프 (40Hz ~ 16kHz)</span>
+          <span id="graph-toggle-arrow" class="text-bronze transition-transform duration-200">▾</span>
+        </button>
+
+        <div id="graph-panel" class="hidden px-4 pb-4 pt-2 flex flex-col gap-3 border-t border-atelierBorder">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-semibold">
+            <span class="flex items-center gap-1.5 text-inkSecondary">
+              <span class="w-3 h-0.5 bg-inkMuted inline-block"></span>
+              <span id="graph-leg-meas">측정된 실내 소리</span>
+            </span>
+            <span class="flex items-center gap-1.5 text-bronze">
+              <span class="w-3 h-0.5 border-t-2 border-dashed border-bronze inline-block"></span>
+              <span id="graph-leg-target">하만 인카 타겟</span>
+            </span>
+            <span class="flex items-center gap-1.5 text-sage">
+              <span class="w-3 h-1 rounded-full bg-sage inline-block"></span>
+              <span id="graph-leg-pred">보정 후 예상 곡선</span>
+            </span>
+          </div>
+
+          <div class="w-full h-44 rounded-2xl bg-atelierBg border border-atelierBorder p-2">
+            <canvas id="freq-chart-canvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. 8-LANGUAGE LOCALIZATION DICTIONARY (KO, EN, ES, JA, DE, FR, PT, AR)
+     * =========================================================================
+     */
+    const I18N = {
+      ko: {
+        dir: 'ltr',
+        appTitle: '카EQ 핏 (CarEQ Fit)',
+        docTitle: '카EQ 핏 (CarEQ Fit) — 차량 순정 오디오 음향 튜너',
+        hdrSubtitle: '차량 순정 오디오 음향 튜너',
+        btnTheory: '원리 보기',
+        introBadge: '하만 인카 타겟 (Harman In-Car Target)',
+        introTitle: '왜 일직선(Flat)이 아니라 ‘하만 타겟’ 곡선일까요?',
+        introDesc: '자동차 실내는 도로 주행 소음과 유리 반사 때문에 측정 그래프가 일직선이면 소리가 날카롭고 가볍게 들립니다. 전 세계 음향 표준인 하만 타겟은 저음에 단단한 무게감을 더하고 고역 반사를 부드럽게 정돈해 오래 들어도 편안하고 입체적인 사운드를 만듭니다.',
+        introLegFlat: '일직선 Flat (차량 내 날카로움)',
+        introLegHarman: '하만 인카 타겟 (이상적 밸런스)',
+        introPillar1: '노면 소음 보상',
+        introPillar2: '보컬 명료도 확보',
+        introPillar3: '유리 반사 피로 감소',
+        btnStartNow: '설정하러 가기 →',
+
+        s1StepTag: 'STEP 1 · 차량 EQ 구성 선택',
+        s1Title: '내 차 오디오 설정 화면에 조절 막대(눈금)가 몇 개 있나요?',
+        s1Subtitle: '차량 디스플레이의 ‘사운드 / 음질 설정’ 메뉴에 보이는 조절 바 개수를 그림과 비교해 선택하세요.',
+        s1BadgeCommon: '가장 흔함',
+        s1B3Title: '3밴드 EQ',
+        s1B3Desc: '저음 · 중음 · 고음 (3개 막대)',
+        s1BadgeSimple: '기본형 오디오',
+        s1B2Title: '2밴드 EQ',
+        s1B2Desc: '저음 · 고음 (2개 막대)',
+        s1MoreLabel: '조절 막대가 5개 또는 7개인가요?',
+        s1B5Title: '5밴드 EQ',
+        s1B5Desc: '테슬라 · 최신 인포테인먼트',
+        s1B7Title: '7밴드 EQ',
+        s1B7Desc: '프리미엄 · 다단 그래픽 EQ',
+        s1FooterNote: '외부 서버 전송 없이 스마트폰 마이크와 브라우저 자체 연산만으로 10초 만에 분석합니다.',
+
+        btnBackS1: '← 밴드 다시 선택',
+        s2SelectedBadge: '{n}밴드 EQ 선택됨',
+        s2PauseReminder: '측정 전 <strong>기존 음악·라디오를 멈추고</strong>, 차량 EQ는 모두 <strong>0(기본)</strong>으로 두세요.',
+        tabDefault: '기본 (유선 추천)',
+        tabFm: 'FM 라디오 (블루투스용)',
+        modeDescDefault: '폰과 차량이 케이블(안드로이드 오토·카플레이·AUX)로 연결된 상태에 적합합니다. 앱이 직접 테스트음을 재생합니다.',
+        modeDescFm: '블루투스 연결 시 통화 모드 음질 저하를 피하기 위해, 차량 라디오를 빈 주파수(지지직 소리)에 맞추고 측정합니다.',
+        volMeterTitle: '실시간 볼륨 가이드',
+        volPrecheckStart: '볼륨 미리 맞추기',
+        volPrecheckStop: '볼륨 확인 중지',
+        volStatusIdle: '버튼을 눌러 테스트음으로 적정 볼륨을 맞춰보세요',
+        volStatusLow: '소리가 작아요 · 차량 볼륨을 조금 더 올려주세요',
+        volStatusGood: '딱 좋은 볼륨입니다! (대화 시 목소리를 살짝 높이는 크기)',
+        volStatusHigh: '소리가 너무 큽니다 · 조금만 줄여주세요',
+        volTargetTag: '적정 65~75dB',
+        s2Fig8Title: '얼굴 앞 25~30cm에서 8자(∞)로 천천히 흔들기',
+        s2Fig8Hint: '운전석 머리 위치 주변의 공간 평균 음향을 10초 동안 정밀 수집합니다.',
+        btnStartMeasure: '10초 공간 측정 시작',
+        btnMeasuring: '측정 중... 8자로 천천히 흔들어주세요',
+        btnDemoPreview: '데모 데이터로 결과 미리보기',
+
+        btnRemeasure: '← 다시 측정하기',
+        s3BadgeLive: '실측 분석 완료',
+        s3BadgeDemo: '데모 시뮬레이션 결과',
+        btWarnTitle: '블루투스 통화 모드(HFP) 음질 제한 감지',
+        btWarnDesc: '3.5kHz 이상 고음이 차단되어 측정되었습니다. 블루투스 연결 시에는 상단에서 <strong>‘FM 라디오 (블루투스용)’</strong> 모드를 선택하고 빈 주파수 잡음으로 측정하면 훨씬 정확합니다.',
+        s3EqTag: 'HARMAN TARGET OPTIMIZED',
+        s3EqTitle: '내 차 추천 EQ 설정값',
+        s3ScaleLabel: '최대 눈금',
+        s3EqInstruction: '차량 오디오 설정 화면에서 각 항목을 아래 숫자만큼 조절해 주세요.',
+        centeringTitle: '1인 운전자 센터링 팁',
+        centeringSub: '혼자 운전할 때 보컬을 대시보드 정중앙에 모읍니다',
+        centeringDetail: '좌핸들 차량에서 운전석에 혼자 탈 때는 왼쪽 도어 스피커가 귀에 훨씬 가깝습니다. 오디오 설정의 <strong>좌우 밸런스(Balance)</strong>를 <strong>오른쪽(R)으로 +{shift}칸</strong> 옮기면 보컬이 대시보드 정중앙에 또렷하게 맺힙니다.',
+
+        refTitle: '세팅 전후 체감 확인 사운드',
+        refLoopBadge: '16초 반복',
+        refSubtitle: '어쿠스틱 베이스 · 보컬 하모니 · 고역 심벌',
+        refVolGuide: '측정할 때 맞춘 볼륨 그대로(대화 시 목소리를 살짝 높여야 하는 크기) 들어보세요. 볼륨이 너무 작으면 저음 정돈과 보컬 선명도 차이가 잘 드러나지 않습니다. 재생 중 차량 EQ의 <strong>기본값(0)</strong>과 <strong>추천값</strong>을 번갈아 눌러 비교해 보세요.',
+        refDbLow: '{db}dB · 볼륨 조금 더',
+        refDbGood: '{db}dB · 적정 볼륨',
+        refDbHigh: '{db}dB · 볼륨 과다',
+
+        reportTitle: '내 차 음향 진단 리포트',
+        reportScore: '밸런스 개선 +{pct}%',
+        reportSec1: '1. 무엇이 문제였나요? (실측 분석)',
+        reportSec2: '2. 설정 적용 후 이렇게 달라집니다',
+        reportSec3: '3. 청감 테스트 가이드',
+        issueBoom: '차량 문짝과 실내 반사로 인해 중저역(120~300Hz)이 과하게 부풀어 있었습니다. 이 대역이 뭉치면 보컬 목소리가 먹먹하게 가려집니다.',
+        issueDull: '시트와 천장 내장재가 고역(4kHz 이상)을 흡수해 소리가 다소 답답하고 평면적으로 들리는 상태였습니다.',
+        issueHarsh: '사람 귀가 가장 예민한 2~4kHz 대역이 날카롭게 튀어 있어, 볼륨을 높이면 귀가 쉽게 피로해지는 상태였습니다.',
+        issueBalanced: '전반적인 대역 균형이 양호하나, 주행 소음 대비 저역 탄력과 고역 개방감을 살짝 보강할 여지가 확인되었습니다.',
+        benefit1: '<strong>공간감 및 악기 분리도:</strong> 뭉개져 있던 실내 저음 반사를 정리해 보컬과 반주가 앞뒤로 분리되며 공간이 넓어진 듯한 입체감이 살아납니다.',
+        benefit2: '<strong>미세 디테일 표현력:</strong> 가려져 있던 숨소리, 어쿠스틱 현의 질감, 심벌즈 잔향이 또렷하게 드러납니다.',
+        benefit3: '<strong>장시간 주행 피로도 감소:</strong> 자극적인 공진 피크를 정돈해 1시간 이상 운전하며 음악을 들어도 귀가 편안합니다.',
+        listenGuide: '평소 자주 듣는 보컬 중심의 곡을 틀고, 차량 EQ의 기본값(0)과 추천값을 번갈아 눌러보세요. 저음의 양보다 <strong>가수 목소리의 또렷함과 배경 악기의 거리감</strong>에 집중하면 차이가 명확합니다.',
+
+        graphToggleTitle: '주파수 응답 비교 그래프 (40Hz ~ 16kHz)',
+        graphLegMeas: '측정된 실내 소리',
+        graphLegTarget: '하만 인카 타겟',
+        graphLegPred: '보정 후 예상 곡선',
+        toastMicDenied: '마이크 권한이 차단되어 있습니다. 브라우저 권한을 허용하거나 데모 미리보기를 이용해 주세요.',
+        toastAudioErr: '오디오 장치를 초기화하지 못했습니다.',
+        bandNames: {
+          2: ['저음 (Bass)', '고음 (Treble)'],
+          3: ['저음 (Bass)', '중음 (Mid)', '고음 (Treble)'],
+          5: ['60Hz', '230Hz', '910Hz', '3.6kHz', '14kHz'],
+          7: ['60Hz', '150Hz', '400Hz', '1kHz', '2.5kHz', '6.3kHz', '15kHz']
+        }
+      },
+
+      en: {
+        dir: 'ltr',
+        appTitle: 'CarEQ Fit',
+        docTitle: 'CarEQ Fit — Factory Car Audio Acoustic Tuner',
+        hdrSubtitle: 'Factory Car Audio Acoustic Tuner',
+        btnTheory: 'How It Works',
+        introBadge: 'Harman In-Car Target Curve',
+        introTitle: 'Why isn’t a flat line ideal inside a car?',
+        introDesc: 'Road noise and cabin glass reflections make a flat frequency response sound thin and harsh while driving. The Harman In-Car Target adds rich low-end warmth and gently tames upper-treble reflections for fatigue-free, spacious sound.',
+        introLegFlat: 'Flat Line (Harsh inside cabin)',
+        introLegHarman: 'Harman Target (Natural Balance)',
+        introPillar1: 'Road Noise Compensation',
+        introPillar2: 'Clear Vocal Focus',
+        introPillar3: 'Less Glass Glare',
+        btnStartNow: 'Start Setup →',
+
+        s1StepTag: 'STEP 1 · SELECT YOUR CAR EQ TYPE',
+        s1Title: 'How many adjustment bars appear on your car’s sound screen?',
+        s1Subtitle: 'Match the number of sliders shown in your car’s Tone / Equalizer menu.',
+        s1BadgeCommon: 'Most Common',
+        s1B3Title: '3-Band EQ',
+        s1B3Desc: 'Bass · Mid · Treble (3 sliders)',
+        s1BadgeSimple: 'Standard Factory',
+        s1B2Title: '2-Band EQ',
+        s1B2Desc: 'Bass · Treble (2 sliders)',
+        s1MoreLabel: 'Have 5 or 7 adjustment bars?',
+        s1B5Title: '5-Band EQ',
+        s1B5Desc: 'Tesla · Modern Infotainment',
+        s1B7Title: '7-Band EQ',
+        s1B7Desc: 'Premium · Multi-Band Graphic EQ',
+        s1FooterNote: '100% local browser processing via your phone mic—no cloud uploads, no server fees.',
+
+        btnBackS1: '← Change Bands',
+        s2SelectedBadge: '{n}-Band EQ Selected',
+        s2PauseReminder: '<strong>Pause any playing music or radio</strong> first, and reset your car EQ sliders to <strong>0</strong>.',
+        tabDefault: 'Standard (Wired · CarPlay)',
+        tabFm: 'FM Radio (For Bluetooth)',
+        modeDescDefault: 'Best when connected via USB cable, CarPlay, Android Auto, or AUX. The app plays a calibrated pink noise test signal.',
+        modeDescFm: 'Avoids Bluetooth call-mode bandwidth limits. Tune your car FM radio to empty static noise before starting.',
+        volMeterTitle: 'Live Volume Level Guide',
+        volPrecheckStart: 'Check Volume First',
+        volPrecheckStop: 'Stop Check',
+        volStatusIdle: 'Tap Check Volume First to set your car volume to the target zone',
+        volStatusLow: 'Too quiet — turn your car volume up slightly',
+        volStatusGood: 'Optimal volume! (About voice-raising conversation level)',
+        volStatusHigh: 'Too loud — turn your car volume down slightly',
+        volTargetTag: 'Target 65–75 dB',
+        s2Fig8Title: 'Move phone in a slow Figure-8 (∞) ~25–30cm from face',
+        s2Fig8Hint: 'Captures a 10-second spatial average around the driver’s listening position.',
+        btnStartMeasure: 'Start 10-Second Measurement',
+        btnMeasuring: 'Measuring... Keep moving in a Figure-8',
+        btnDemoPreview: 'Preview with Demo Data',
+
+        btnRemeasure: '← Measure Again',
+        s3BadgeLive: 'Live Measurement Complete',
+        s3BadgeDemo: 'Demo Simulation Result',
+        btWarnTitle: 'Bluetooth Call Mode (HFP) Narrowband Detected',
+        btWarnDesc: 'Frequencies above 3.5kHz were rolled off during capture. If using Bluetooth, switch to <strong>FM Radio Mode</strong> and tune to empty static for accurate treble calibration.',
+        s3EqTag: 'HARMAN TARGET OPTIMIZED',
+        s3EqTitle: 'Recommended Car EQ Settings',
+        s3ScaleLabel: 'Max Scale',
+        s3EqInstruction: 'Set each slider in your car’s audio menu to the recommended steps below.',
+        centeringTitle: '1-Person Driver Centering Tip',
+        centeringSub: 'Centers vocals on the dashboard when driving solo',
+        centeringDetail: 'In left-hand drive cars, the left door speaker is much closer to your ears. Shift your audio <strong>Balance</strong> by <strong>+{shift} step(s) to the Right (R)</strong> to lock vocals dead-center on the dash.',
+
+        refTitle: 'Before / After Reference Test Audio',
+        refLoopBadge: '16s Loop',
+        refSubtitle: 'Acoustic Bass · Vocal Harmonics · Crisp Cymbals',
+        refVolGuide: 'Listen at the <strong>same volume you set during measurement</strong> (about voice-raising conversation level). If volume is too low, bass cleanup and vocal clarity are harder to notice. Toggle your car EQ between <strong>0 (Flat)</strong> and the <strong>Recommended</strong> steps while playing.',
+        refDbLow: '{db} dB · Turn up slightly',
+        refDbGood: '{db} dB · Optimal volume',
+        refDbHigh: '{db} dB · Too loud',
+
+        reportTitle: 'Car Acoustic Diagnosis Report',
+        reportScore: 'Balance +{pct}%',
+        reportSec1: '1. What Was the Issue? (Measured Cabin Acoustics)',
+        reportSec2: '2. Expected Improvements After Applying',
+        reportSec3: '3. Listening Comparison Guide',
+        issueBoom: 'Door panel and glass reflections caused excessive mid-bass buildup (120–300Hz), muddying vocals and masking instrument separation.',
+        issueDull: 'Seats and headliner absorbed upper frequencies (4kHz+), making the soundstage feel closed-in and slightly muffled.',
+        issueHarsh: 'A sharp resonance peak in the ear-sensitive 2–4kHz region caused listening fatigue at higher volumes.',
+        issueBalanced: 'Your cabin baseline is fairly balanced, with room to tighten low-end punch against road noise and open up upper detail.',
+        benefit1: '<strong>Wider Soundstage & Separation:</strong> Clearing cabin bass boom separates vocals from instruments for a deeper, cleaner front stage.',
+        benefit2: '<strong>Finer Micro-Detail:</strong> Subtle breath nuances, acoustic string texture, and cymbal decay emerge clearly.',
+        benefit3: '<strong>Reduced Long-Drive Fatigue:</strong> Taming harsh cabin peaks keeps listening comfortable even on 1+ hour drives.',
+        listenGuide: 'Play a familiar vocal track and toggle your car EQ between 0 and the recommended values. Focus on <strong>vocal clarity and instrument spacing</strong> rather than sheer bass volume.',
+
+        graphToggleTitle: 'Frequency Response Comparison (40Hz – 16kHz)',
+        graphLegMeas: 'Measured Cabin',
+        graphLegTarget: 'Harman Target',
+        graphLegPred: 'Predicted After EQ',
+        toastMicDenied: 'Microphone permission denied. Please allow mic access or use Demo Preview.',
+        toastAudioErr: 'Could not initialize audio hardware.',
+        bandNames: {
+          2: ['Bass', 'Treble'],
+          3: ['Bass', 'Mid', 'Treble'],
+          5: ['60Hz', '230Hz', '910Hz', '3.6kHz', '14kHz'],
+          7: ['60Hz', '150Hz', '400Hz', '1kHz', '2.5kHz', '6.3kHz', '15kHz']
+        }
+      },
+
+      es: {
+        dir: 'ltr',
+        appTitle: 'CarEQ Fit',
+        docTitle: 'CarEQ Fit — Afinador Acústico para Audio de Auto',
+        hdrSubtitle: 'Afinador Acústico para Audio de Auto',
+        btnTheory: 'Ver Principio',
+        introBadge: 'Curva Objetivo Harman In-Car',
+        introTitle: '¿Por qué no una línea plana dentro del auto?',
+        introDesc: 'El ruido del camino y los reflejos de los vidrios hacen que una respuesta plana suene estridente. El objetivo Harman añade graves firmes y suaviza los agudos para un sonido envolvente sin fatiga.',
+        introLegFlat: 'Línea Plana (Estridente en cabina)',
+        introLegHarman: 'Objetivo Harman (Balance ideal)',
+        introPillar1: 'Compensa ruido vial',
+        introPillar2: 'Voces más claras',
+        introPillar3: 'Menos fatiga auditiva',
+        btnStartNow: 'Ir a Configurar →',
+
+        s1StepTag: 'PASO 1 · ELIGE EL ECUALIZADOR DE TU AUTO',
+        s1Title: '¿Cuántas barras de ajuste aparecen en la pantalla de tu auto?',
+        s1Subtitle: 'Compara el menú de sonido de tu vehículo con las ilustraciones.',
+        s1BadgeCommon: 'Más común',
+        s1B3Title: 'EQ de 3 Bandas',
+        s1B3Desc: 'Graves · Medios · Agudos (3 barras)',
+        s1BadgeSimple: 'Sistema básico',
+        s1B2Title: 'EQ de 2 Bandas',
+        s1B2Desc: 'Graves · Agudos (2 barras)',
+        s1MoreLabel: '¿Tu auto tiene 5 o 7 barras de ajuste?',
+        s1B5Title: 'EQ de 5 Bandas',
+        s1B5Desc: 'Tesla · Pantallas modernas',
+        s1B7Title: 'EQ de 7 Bandas',
+        s1B7Desc: 'Audio Premium · Ecualizador gráfico',
+        s1FooterNote: 'Procesamiento 100% local en tu navegador usando el micrófono del teléfono, sin servidores externos.',
+
+        btnBackS1: '← Cambiar bandas',
+        s2SelectedBadge: 'EQ de {n} Bandas',
+        s2PauseReminder: '<strong>Pausa la música o radio</strong> primero y deja el EQ del auto en <strong>0</strong>.',
+        tabDefault: 'Estándar (Cable · CarPlay)',
+        tabFm: 'Radio FM (Para Bluetooth)',
+        modeDescDefault: 'Ideal conectado por cable USB, CarPlay, Android Auto o AUX. La app reproduce ruido rosa calibrado.',
+        modeDescFm: 'Evita la pérdida de calidad Bluetooth. Sintoniza la radio FM en estática vacía antes de medir.',
+        volMeterTitle: 'Guía de Volumen en Vivo',
+        volPrecheckStart: 'Ajustar Volumen',
+        volPrecheckStop: 'Detener Prueba',
+        volStatusIdle: 'Presiona Ajustar Volumen para calibrar el nivel ideal',
+        volStatusLow: 'Muy bajo — sube un poco el volumen del auto',
+        volStatusGood: '¡Volumen ideal! (Nivel de conversación en voz alta)',
+        volStatusHigh: 'Muy alto — baja un poco el volumen',
+        volTargetTag: 'Ideal 65–75 dB',
+        s2Fig8Title: 'Mueve el teléfono en forma de 8 (∞) a 25–30 cm del rostro',
+        s2Fig8Hint: 'Recopila el promedio acústico alrededor del asiento del conductor durante 10 segundos.',
+        btnStartMeasure: 'Iniciar Medición de 10s',
+        btnMeasuring: 'Midiendo... Mueve en forma de 8',
+        btnDemoPreview: 'Vista Previa con Datos Demo',
+
+        btnRemeasure: '← Medir de nuevo',
+        s3BadgeLive: 'Análisis Completado',
+        s3BadgeDemo: 'Resultado Simulado (Demo)',
+        btWarnTitle: 'Límite de Banda Bluetooth (HFP) Detectado',
+        btWarnDesc: 'Se detectó corte sobre 3.5kHz. Con Bluetooth, usa el modo <strong>Radio FM</strong> en una frecuencia vacía para calibrar agudos con precisión.',
+        s3EqTag: 'OPTIMIZADO HARMAN TARGET',
+        s3EqTitle: 'Ajustes EQ Recomendados',
+        s3ScaleLabel: 'Escala Máx',
+        s3EqInstruction: 'Ajusta cada control en el menú de sonido de tu auto a estos valores.',
+        centeringTitle: 'Tip de Centrado para 1 Conductor',
+        centeringSub: 'Centra las voces en el tablero al conducir solo',
+        centeringDetail: 'En autos con volante a la izquierda, el altavoz izquierdo está más cerca. Mueve el <strong>Balance</strong> <strong>+{shift} paso(s) a la Derecha (R)</strong> para centrar la voz.',
+
+        refTitle: 'Audio de Prueba Antes / Después',
+        refLoopBadge: 'Bucle 16s',
+        refSubtitle: 'Bajo Acústico · Armonía Vocal · Platillos',
+        refVolGuide: 'Escucha al <strong>mismo volumen usado en la medición</strong>. Si el volumen es muy bajo, la mejora en claridad vocal y control de graves se nota menos. Alterna el EQ del auto entre <strong>0</strong> y los <strong>valores recomendados</strong>.',
+        refDbLow: '{db} dB · Sube volumen',
+        refDbGood: '{db} dB · Volumen ideal',
+        refDbHigh: '{db} dB · Muy alto',
+
+        reportTitle: 'Diagnóstico Acústico de tu Auto',
+        reportScore: 'Balance +{pct}%',
+        reportSec1: '1. ¿Cuál era el problema? (Medición Real)',
+        reportSec2: '2. Mejoras tras aplicar el ajuste',
+        reportSec3: '3. Guía de comparación auditiva',
+        issueBoom: 'Las puertas y vidrios generaban exceso de graves medios (120–300Hz), opacando las voces.',
+        issueDull: 'Los asientos y el techo absorbían frecuencias altas (4kHz+), restando brillo y amplitud.',
+        issueHarsh: 'Un pico resonante en 2–4kHz provocaba fatiga auditiva al subir el volumen.',
+        issueBalanced: 'Tu cabina tiene una base equilibrada, con margen para reforzar graves ante el ruido vial y abrir detalles.',
+        benefit1: '<strong>Mayor Escenario y Separación:</strong> Al limpiar la resonancia de graves, las voces se separan claramente de los instrumentos.',
+        benefit2: '<strong>Más Detalle Fino:</strong> Se perciben mejor los matices vocales, cuerdas acústicas y platillos.',
+        benefit3: '<strong>Menos Fatiga en Viajes Largos:</strong> Suaviza picos agresivos para escuchar cómodo por horas.',
+        listenGuide: 'Pon una canción vocal conocida y alterna el EQ entre 0 y los valores recomendados, enfocándote en la <strong>nitidez de la voz</strong>.',
+
+        graphToggleTitle: 'Gráfico de Respuesta de Frecuencia (40Hz – 16kHz)',
+        graphLegMeas: 'Cabina Medida',
+        graphLegTarget: 'Objetivo Harman',
+        graphLegPred: 'Curva Estimada',
+        toastMicDenied: 'Permiso de micrófono denegado. Actívalo o usa la Vista Demo.',
+        toastAudioErr: 'No se pudo iniciar el sistema de audio.',
+        bandNames: {
+          2: ['Graves', 'Agudos'],
+          3: ['Graves', 'Medios', 'Agudos'],
+          5: ['60Hz', '230Hz', '910Hz', '3.6kHz', '14kHz'],
+          7: ['60Hz', '150Hz', '400Hz', '1kHz', '2.5kHz', '6.3kHz', '15kHz']
+        }
+      },
+
+      ja: {
+        dir: 'ltr',
+        appTitle: 'CarEQ Fit',
+        docTitle: 'CarEQ Fit — 純正カーオーディオ音響チューナー',
+        hdrSubtitle: '純正カーオーディオ音響チューナー',
+        btnTheory: '原理を見る',
+        introBadge: 'ハーマン・インカー・ターゲット',
+        introTitle: 'なぜ直線(Flat)ではなく「ハーマン・ターゲット」なのか？',
+        introDesc: '車内は走行ノイズやガラス反射の影響で、測定値が直線だと音が鋭く聴き疲れします。ハーマン・ターゲットは低音に心地よい厚みを加え、高域の反射を整えることで立体的で疲れにくい音を実現します。',
+        introLegFlat: '直線 Flat（車内では鋭く聴こえる）',
+        introLegHarman: 'ハーマン・ターゲット（理想バランス）',
+        introPillar1: '走行ノイズを補正',
+        introPillar2: 'ボーカルの明瞭度',
+        introPillar3: 'ガラス反射の疲労軽減',
+        btnStartNow: '設定へ進む →',
+
+        s1StepTag: 'STEP 1 · 車載EQタイプを選択',
+        s1Title: 'お車のオーディオ設定画面に調整バーは何本ありますか？',
+        s1Subtitle: 'ナビやディスプレイの音質設定画面に表示されるバーの本数を選んでください。',
+        s1BadgeCommon: '最も一般的',
+        s1B3Title: '3バンド EQ',
+        s1B3Desc: '低音 · 中音 · 高音（3本バー）',
+        s1BadgeSimple: 'ベーシック純正',
+        s1B2Title: '2バンド EQ',
+        s1B2Desc: '低音 · 高音（2本バー）',
+        s1MoreLabel: '調整バーが5本または7本ありますか？',
+        s1B5Title: '5バンド EQ',
+        s1B5Desc: 'テスラ · 最新インフォテインメント',
+        s1B7Title: '7バンド EQ',
+        s1B7Desc: 'プレミアム · グラフィックEQ',
+        s1FooterNote: '外部サーバー通信なし。スマホのマイクとブラウザ内演算のみで10秒測定します。',
+
+        btnBackS1: '← バンド選択に戻る',
+        s2SelectedBadge: '{n}バンド EQ 選択中',
+        s2PauseReminder: '測定前に<strong>音楽やラジオを一時停止</strong>し、車のEQはすべて<strong>0</strong>に戻してください。',
+        tabDefault: '標準（有線 · CarPlay）',
+        tabFm: 'FMラジオ（Bluetooth用）',
+        modeDescDefault: 'USB接続・CarPlay・Android Auto・AUX接続に最適です。アプリからピンクノイズを再生します。',
+        modeDescFm: 'Bluetooth通話モードの音質制限を避けるため、車のFMラジオを放送のない空き周波数（砂嵐音）に合わせて測定します。',
+        volMeterTitle: 'リアルタイム音量ガイド',
+        volPrecheckStart: '音量を事前チェック',
+        volPrecheckStop: 'チェック停止',
+        volStatusIdle: 'ボタンを押してテスト音で適正音量に合わせましょう',
+        volStatusLow: '音が小さめです · 車の音量を少し上げてください',
+        volStatusGood: 'ちょうど良い音量です！（会話で少し声を張る程度）',
+        volStatusHigh: '音が大きすぎます · 少し下げてください',
+        volTargetTag: '適正 65〜75dB',
+        s2Fig8Title: '顔の前25〜30cmでスマホを8の字(∞)にゆっくり動かす',
+        s2Fig8Hint: '運転席の頭部周辺の空間平均データを10秒間正確に収集します。',
+        btnStartMeasure: '10秒空間測定を開始',
+        btnMeasuring: '測定中... ゆっくり8の字に動かしてください',
+        btnDemoPreview: 'デモデータで結果を見る',
+
+        btnRemeasure: '← もう一度測定する',
+        s3BadgeLive: '実測分析完了',
+        s3BadgeDemo: 'デモシミュレーション結果',
+        btWarnTitle: 'Bluetooth通話モード(HFP)の帯域制限を検知',
+        btWarnDesc: '3.5kHz以上の高域がカットされています。Bluetooth接続時は上部の<strong>「FMラジオ（Bluetooth用）」</strong>モードで空き周波数のノイズを使って測定してください。',
+        s3EqTag: 'HARMAN TARGET OPTIMIZED',
+        s3EqTitle: 'おすすめEQ設定値',
+        s3ScaleLabel: '最大目盛',
+        s3EqInstruction: '車のオーディオ設定画面で各項目を下記の数値に合わせてください。',
+        centeringTitle: '1人乗車ドライバーセンター補正',
+        centeringSub: '1人運転時にボーカルをダッシュボード中央に定位させます',
+        centeringDetail: '左ハンドル車（右ハンドル車の場合は逆側）で1人乗車時はドア側スピーカーが耳に近くなります。<strong>左右バランス(Balance)</strong>を<strong>中央から+{shift}目盛</strong>ずらすとボーカルが目の前中央に浮かびます。',
+
+        refTitle: '設定前後の体感チェック音源',
+        refLoopBadge: '16秒ループ',
+        refSubtitle: 'アコースティックベース · ボーカル帯域 · シンバル余韻',
+        refVolGuide: '<strong>測定時に合わせた音量そのまま</strong>でお聴きください。音量が小さすぎると低音の整理感やボーカルの輪郭の差が分かりにくくなります。再生中に車のEQを<strong>0（初期値）</strong>と<strong>推奨値</strong>で切り替えて比べてみてください。',
+        refDbLow: '{db}dB · もう少し音量アップ',
+        refDbGood: '{db}dB · 適正音量',
+        refDbHigh: '{db}dB · 音量過大',
+
+        reportTitle: '愛車の音響診断レポート',
+        reportScore: 'バランス改善 +{pct}%',
+        reportSec1: '1. 何が課題だったか？（実測分析）',
+        reportSec2: '2. 設定適用後の変化',
+        reportSec3: '3. 聴き比べのポイント',
+        issueBoom: 'ドアやガラスの反射により中低域（120〜300Hz）が膨らみ、ボーカルがこもって聴こえる状態でした。',
+        issueDull: 'シートや天井材が高域（4kHz以上）を吸収し、音の抜けや立体感がやや抑えられていました。',
+        issueHarsh: '耳が敏感な2〜4kHz帯域に鋭いピークがあり、音量を上げると聴き疲れしやすい状態でした。',
+        issueBalanced: '全体のバランスは良好ですが、走行ノイズに対する低域の厚みと高域の伸びをさらに引き出せます。',
+        benefit1: '<strong>空間表現と分離感の向上：</strong>余分な低域の膨らみを抑え、ボーカルと伴奏が前後にすっきり分離します。',
+        benefit2: '<strong>微細なディテールの再現：</strong>息遣いやアコースティック楽器の質感、シンバルの余韻が鮮明になります。',
+        benefit3: '<strong>長距離ドライブの聴き疲れ軽減：</strong>刺激的なピークを整え、1時間以上の運転でも快適に音楽を楽しめます。',
+        listenGuide: '普段よく聴くボーカル曲をかけ、EQの0と推奨値を交互に切り替えて<strong>声の輪郭と楽器の距離感</strong>に注目してみてください。',
+
+        graphToggleTitle: '周波数特性比較グラフ（40Hz〜16kHz）',
+        graphLegMeas: '車内実測値',
+        graphLegTarget: 'ハーマン・ターゲット',
+        graphLegPred: '補正後の予測カーブ',
+        toastMicDenied: 'マイク権限が許可されていません。設定を許可するかデモ表示をお試しください。',
+        toastAudioErr: 'オーディオ機能を初期化できませんでした。',
+        bandNames: {
+          2: ['低音 (Bass)', '高音 (Treble)'],
+          3: ['低音 (Bass)', '中音 (Mid)', '高音 (Treble)'],
+          5: ['60Hz', '230Hz', '910Hz', '3.6kHz', '14kHz'],
+          7: ['60Hz', '150Hz', '400Hz', '1kHz', '2.5kHz', '6.3kHz', '15kHz']
+        }
+      },
+
+      de: {
+        dir: 'ltr',
+        appTitle: 'CarEQ Fit',
+        docTitle: 'CarEQ Fit — Klang-Tuner für Werks-Autoradios',
+        hdrSubtitle: 'Klang-Tuner für Werks-Autoradios',
+        btnTheory: 'Prinzip',
+        introBadge: 'Harman In-Car Zielkurve',
+        introTitle: 'Warum ist eine flache Linie im Auto nicht ideal?',
+        introDesc: 'Fahrgeräusche und Glasreflexionen lassen einen flachen Frequenzgang im Auto spitz und dünn klingen. Die Harman-Zielkurve sorgt für satten Bass und sanfte Höhen für ermüdungsfreien Raumklang.',
+        introLegFlat: 'Flache Linie (Scharf im Innenraum)',
+        introLegHarman: 'Harman-Zielkurve (Ideale Balance)',
+        introPillar1: 'Fahrgeräusch-Ausgleich',
+        introPillar2: 'Klare Stimmpräsenz',
+        introPillar3: 'Weniger Glas-Schärfe',
+        btnStartNow: 'Zur Einrichtung →',
+
+        s1StepTag: 'SCHRITT 1 · EQ-TYP WÄHLEN',
+        s1Title: 'Wie viele Klangregler zeigt Ihr Fahrzeug-Display?',
+        s1Subtitle: 'Vergleichen Sie das Klangmenü Ihres Autos mit den Abbildungen.',
+        s1BadgeCommon: 'Am häufigsten',
+        s1B3Title: '3-Band EQ',
+        s1B3Desc: 'Bass · Mitten · Höhen (3 Regler)',
+        s1BadgeSimple: 'Basis-System',
+        s1B2Title: '2-Band EQ',
+        s1B2Desc: 'Bass · Höhen (2 Regler)',
+        s1MoreLabel: 'Hat Ihr Auto 5 oder 7 Klangregler?',
+        s1B5Title: '5-Band EQ',
+        s1B5Desc: 'Tesla · Modernes Infotainment',
+        s1B7Title: '7-Band EQ',
+        s1B7Desc: 'Premium · Grafik-Equalizer',
+        s1FooterNote: '100 % lokale Berechnung im Browser über Ihr Smartphone-Mikrofon – ohne Server oder Gebühren.',
+
+        btnBackS1: '← Bänder ändern',
+        s2SelectedBadge: '{n}-Band EQ gewählt',
+        s2PauseReminder: '<strong>Musik oder Radio pausieren</strong> und alle EQ-Regler im Auto auf <strong>0</strong> stellen.',
+        tabDefault: 'Standard (Kabel · CarPlay)',
+        tabFm: 'UKW-Radio (Für Bluetooth)',
+        modeDescDefault: 'Ideal per USB, CarPlay, Android Auto oder AUX. Die App spielt kalibriertes Rosa Rauschen ab.',
+        modeDescFm: 'Vermeidet Bluetooth-Sprachmodus-Verluste. Stellen Sie das UKW-Radio auf leeres Rauschen ein.',
+        volMeterTitle: 'Live-Lautstärke-Anzeige',
+        volPrecheckStart: 'Lautstärke prüfen',
+        volPrecheckStop: 'Prüfung stoppen',
+        volStatusIdle: 'Tippen Sie auf Prüfen, um die ideale Lautstärke einzustellen',
+        volStatusLow: 'Zu leise — Lautstärke im Auto etwas erhöhen',
+        volStatusGood: 'Optimale Lautstärke! (Etwa gehobene Gesprächslautstärke)',
+        volStatusHigh: 'Zu laut — Lautstärke etwas reduzieren',
+        volTargetTag: 'Ziel 65–75 dB',
+        s2Fig8Title: 'Smartphone 25–30 cm vor dem Gesicht in einer 8 (∞) bewegen',
+        s2Fig8Hint: 'Erfasst 10 Sekunden lang den räumlichen Durchschnitt rund um den Fahrersitz.',
+        btnStartMeasure: '10-Sekunden-Messung starten',
+        btnMeasuring: 'Messung läuft... Langsam in einer 8 bewegen',
+        btnDemoPreview: 'Ergebnis mit Demo-Daten ansehen',
+
+        btnRemeasure: '← Erneut messen',
+        s3BadgeLive: 'Messung abgeschlossen',
+        s3BadgeDemo: 'Demo-Simulation',
+        btWarnTitle: 'Bluetooth-Freisprechmodus (HFP) erkannt',
+        btWarnDesc: 'Höhen über 3,5 kHz wurden abgeschnitten. Nutzen Sie bei Bluetooth den <strong>UKW-Radio-Modus</strong> auf einer freien Frequenz.',
+        s3EqTag: 'HARMAN TARGET OPTIMIERT',
+        s3EqTitle: 'Empfohlene EQ-Einstellungen',
+        s3ScaleLabel: 'Max-Skala',
+        s3EqInstruction: 'Stellen Sie die Regler im Klangmenü Ihres Autos auf diese Werte ein.',
+        centeringTitle: '1-Personen-Fahrer-Zentrierung',
+        centeringSub: 'Zentriert Stimmen bei Alleinfahrt auf dem Armaturenbrett',
+        centeringDetail: 'Bei Linkslenkern ist der linke Lautsprecher deutlich näher. Verschieben Sie die <strong>Balance</strong> um <strong>+{shift} Stufe(n) nach Rechts (R)</strong> für eine mittige Bühne.',
+
+        refTitle: 'Vorher/Nachher-Testaudio',
+        refLoopBadge: '16s Schleife',
+        refSubtitle: 'Akustikbass · Stimmharmonien · Becken-Brillanz',
+        refVolGuide: 'Hören Sie bei <strong>derselben Lautstärke wie bei der Messung</strong>. Bei zu geringer Lautstärke fallen Basskontrolle und Stimmklarheit kaum auf. Wechseln Sie im Auto zwischen <strong>0</strong> und den <strong>empfohlenen Werten</strong>.',
+        refDbLow: '{db} dB · Etwas lauter',
+        refDbGood: '{db} dB · Optimale Lautstärke',
+        refDbHigh: '{db} dB · Zu laut',
+
+        reportTitle: 'Akustik-Diagnosebericht',
+        reportScore: 'Balance +{pct}%',
+        reportSec1: '1. Was war das Problem? (Messanalyse)',
+        reportSec2: '2. Verbesserungen nach der Einstellung',
+        reportSec3: '3. Hörvergleichs-Tipp',
+        issueBoom: 'Türverkleidungen und Scheiben erzeugten eine Überhöhung im Grundton (120–300 Hz), die Stimmen verdeckte.',
+        issueDull: 'Sitze und Dachhimmel schluckten Höhen ab 4 kHz, wodurch der Klang etwas bedeckt wirkte.',
+        issueHarsh: 'Eine Resonanzspitze bei 2–4 kHz führte bei höherer Lautstärke schnell zu Hörermüdung.',
+        issueBalanced: 'Ihre Kabine ist bereits recht ausgewogen; Bassdruck gegen Fahrgeräusche und Feinzeichnung wurden optimiert.',
+        benefit1: '<strong>Breitere Bühne & Trennung:</strong> Weniger Dröhnen löst Stimmen sauber von den Instrumenten.',
+        benefit2: '<strong>Mehr Feindetails:</strong> Atemnuancen, Saitenanschläge und Beckenausklang werden klar hörbar.',
+        benefit3: '<strong>Entspanntes Langstreckenfahren:</strong> Geglättete Spitzen verhindern Hörermüdung auf langen Fahrten.',
+        listenGuide: 'Spielen Sie einen bekannten Gesangstitel und schalten Sie zwischen 0 und den empfohlenen Werten um.',
+
+        graphToggleTitle: 'Frequenzgang-Vergleich (40 Hz – 16 kHz)',
+        graphLegMeas: 'Gemessen im Auto',
+        graphLegTarget: 'Harman-Zielkurve',
+        graphLegPred: 'Prognose nach EQ',
+        toastMicDenied: 'Mikrofonzugriff verweigert. Bitte erlauben Sie den Zugriff oder nutzen Sie die Demo.',
+        toastAudioErr: 'Audio-Hardware konnte nicht gestartet werden.',
+        bandNames: {
+          2: ['Bass', 'Höhen'],
+          3: ['Bass', 'Mitten', 'Höhen'],
+          5: ['60Hz', '230Hz', '910Hz', '3.6kHz', '14kHz'],
+          7: ['60Hz', '150Hz', '400Hz', '1kHz', '2.5kHz', '6.3kHz', '15kHz']
+        }
+      },
+
+      fr: {
+        dir: 'ltr',
+        appTitle: 'CarEQ Fit',
+        docTitle: 'CarEQ Fit — Accordeur Acoustique Audio Auto',
+        hdrSubtitle: 'Accordeur Acoustique Audio Auto',
+        btnTheory: 'Principe',
+        introBadge: 'Courbe Cible Harman In-Car',
+        introTitle: 'Pourquoi éviter une courbe plate en voiture ?',
+        introDesc: 'Le bruit de roulement et les reflets des vitres rendent un son plat agressif en voiture. La courbe Harman renforce les graves et adoucit les aigus pour une écoute naturelle sans fatigue.',
+        introLegFlat: 'Courbe Plate (Agressive en cabine)',
+        introLegHarman: 'Cible Harman (Équilibre idéal)',
+        introPillar1: 'Compense le bruit route',
+        introPillar2: 'Clarté des voix',
+        introPillar3: 'Moins de fatigue auditive',
+        btnStartNow: 'Passer au Réglage →',
+
+        s1StepTag: 'ÉTAPE 1 · CHOIX DE L’ÉGALISEUR',
+        s1Title: 'Combien de curseurs apparaissent sur l’écran audio ?',
+        s1Subtitle: 'Comparez le menu tonalité de votre véhicule avec les schémas ci-dessous.',
+        s1BadgeCommon: 'Le plus courant',
+        s1B3Title: 'EQ 3 Bandes',
+        s1B3Desc: 'Graves · Médiums · Aigus (3 barres)',
+        s1BadgeSimple: 'Audio standard',
+        s1B2Title: 'EQ 2 Bandes',
+        s1B2Desc: 'Graves · Aigus (2 barres)',
+        s1MoreLabel: 'Votre écran affiche 5 ou 7 curseurs ?',
+        s1B5Title: 'EQ 5 Bandes',
+        s1B5Desc: 'Tesla · Écrans modernes',
+        s1B7Title: 'EQ 7 Bandes',
+        s1B7Desc: 'Premium · Égaliseur graphique',
+        s1FooterNote: 'Traitement 100 % local via le micro du téléphone, sans envoi de données ni frais serveur.',
+
+        btnBackS1: '← Changer de bandes',
+        s2SelectedBadge: 'EQ {n} Bandes sélectionné',
+        s2PauseReminder: '<strong>Mettez en pause musique ou radio</strong> et remettez tous les réglages EQ à <strong>0</strong>.',
+        tabDefault: 'Standard (Câble · CarPlay)',
+        tabFm: 'Radio FM (Pour Bluetooth)',
+        modeDescDefault: 'Idéal en USB, CarPlay, Android Auto ou AUX. L’application diffuse un bruit rose calibré.',
+        modeDescFm: 'Évite la compression Bluetooth. Réglez la radio FM sur une fréquence vide (souffle) avant de mesurer.',
+        volMeterTitle: 'Guide de Volume en Direct',
+        volPrecheckStart: 'Tester le Volume',
+        volPrecheckStop: 'Arrêter le Test',
+        volStatusIdle: 'Appuyez pour ajuster le volume dans la zone idéale',
+        volStatusLow: 'Trop faible — montez un peu le volume',
+        volStatusGood: 'Volume idéal ! (Niveau conversation à voix haute)',
+        volStatusHigh: 'Trop fort — baissez légèrement le volume',
+        volTargetTag: 'Cible 65–75 dB',
+        s2Fig8Title: 'Déplacez le téléphone en 8 (∞) à 25–30 cm du visage',
+        s2Fig8Hint: 'Capture la moyenne acoustique autour du conducteur pendant 10 secondes.',
+        btnStartMeasure: 'Lancer la Mesure (10s)',
+        btnMeasuring: 'Mesure en cours... Décrivez un 8 lentement',
+        btnDemoPreview: 'Aperçu avec Données Démo',
+
+        btnRemeasure: '← Remesurer',
+        s3BadgeLive: 'Analyse Terminée',
+        s3BadgeDemo: 'Simulation Démo',
+        btWarnTitle: 'Mode Appel Bluetooth (HFP) Détecté',
+        btWarnDesc: 'Les aigus au-dessus de 3,5 kHz sont coupés. En Bluetooth, utilisez le mode <strong>Radio FM</strong> sur une fréquence vide.',
+        s3EqTag: 'OPTIMISÉ HARMAN TARGET',
+        s3EqTitle: 'Réglages EQ Recommandés',
+        s3ScaleLabel: 'Échelle Max',
+        s3EqInstruction: 'Réglez chaque curseur dans le menu audio de votre voiture selon ces valeurs.',
+        centeringTitle: 'Astuce Centrage Conducteur Solo',
+        centeringSub: 'Centre les voix sur le tableau de bord quand vous roulez seul',
+        centeringDetail: 'Sur conduite à gauche, le haut-parleur gauche est plus proche. Décalez la <strong>Balance</strong> de <strong>+{shift} cran(s) vers la Droite (R)</strong> pour centrer la voix.',
+
+        refTitle: 'Audio Test Avant / Après',
+        refLoopBadge: 'Boucle 16s',
+        refSubtitle: 'Basse Acoustique · Harmonies Vocales · Cymbales',
+        refVolGuide: 'Écoutez au <strong>même volume que lors de la mesure</strong>. Un volume trop faible masque la clarté vocale et la propreté des graves. Alternez l’EQ entre <strong>0</strong> et les <strong>valeurs recommandées</strong>.',
+        refDbLow: '{db} dB · Montez un peu',
+        refDbGood: '{db} dB · Volume optimal',
+        refDbHigh: '{db} dB · Trop fort',
+
+        reportTitle: 'Rapport de Diagnostic Acoustique',
+        reportScore: 'Équilibre +{pct}%',
+        reportSec1: '1. Quel était le problème ? (Mesure réelle)',
+        reportSec2: '2. Améliorations après réglage',
+        reportSec3: '3. Guide d’écoute comparative',
+        issueBoom: 'Les portières et vitres créaient un excès de bas-médiums (120–300 Hz), étouffant les voix.',
+        issueDull: 'Les sièges et le plafonnier absorbaient les aigus (4 kHz+), rendant le son un peu terne.',
+        issueHarsh: 'Un pic de résonance vers 2–4 kHz fatiguait l’oreille à volume soutenu.',
+        issueBalanced: 'L’équilibre de base est sain, avec une marge pour raffermir les graves face au bruit de route.',
+        benefit1: '<strong>Scène Sonore & Séparation :</strong> Moins de résonance grave détache nettement la voix des instruments.',
+        benefit2: '<strong>Détails Plus Fins :</strong> Souffles, cordes acoustiques et cymbales gagnent en précision.',
+        benefit3: '<strong>Moins de Fatigue sur Long Trajet :</strong> L’atténuation des pics rend l’écoute reposante.',
+        listenGuide: 'Écoutez un morceau vocal familier en alternant 0 et les réglages recommandés, en vous concentrant sur la <strong>netteté de la voix</strong>.',
+
+        graphToggleTitle: 'Comparaison Réponse en Fréquence (40 Hz – 16 kHz)',
+        graphLegMeas: 'Cabine Mesurée',
+        graphLegTarget: 'Cible Harman',
+        graphLegPred: 'Courbe Prévue',
+        toastMicDenied: 'Accès micro refusé. Autorisez le micro ou utilisez l’aperçu démo.',
+        toastAudioErr: 'Impossible d’initialiser l’audio.',
+        bandNames: {
+          2: ['Graves', 'Aigus'],
+          3: ['Graves', 'Médiums', 'Aigus'],
+          5: ['60Hz', '230Hz', '910Hz', '3.6kHz', '14kHz'],
+          7: ['60Hz', '150Hz', '400Hz', '1kHz', '2.5kHz', '6.3kHz', '15kHz']
+        }
+      },
+
+      pt: {
+        dir: 'ltr',
+        appTitle: 'CarEQ Fit',
+        docTitle: 'CarEQ Fit — Afinador Acústico de Som Automotivo',
+        hdrSubtitle: 'Afinador Acústico de Som Automotivo',
+        btnTheory: 'Ver Princípio',
+        introBadge: 'Curva Alvo Harman In-Car',
+        introTitle: 'Por que uma linha reta não é ideal dentro do carro?',
+        introDesc: 'O ruído da estrada e o reflexo dos vidros deixam uma resposta plana estridente no carro. O alvo Harman reforça os graves e suaviza os agudos para um som envolvente sem fadiga.',
+        introLegFlat: 'Linha Plana (Estridente na cabine)',
+        introLegHarman: 'Alvo Harman (Equilíbrio ideal)',
+        introPillar1: 'Compensa ruído da via',
+        introPillar2: 'Clareza nos vocais',
+        introPillar3: 'Menos fadiga auditiva',
+        btnStartNow: 'Ir para Ajuste →',
+
+        s1StepTag: 'PASSO 1 · ESCOLHA O EQUALIZADOR DO CARRO',
+        s1Title: 'Quantas barras de ajuste aparecem na tela de som do carro?',
+        s1Subtitle: 'Compare o menu de áudio do veículo com as ilustrações abaixo.',
+        s1BadgeCommon: 'Mais comum',
+        s1B3Title: 'EQ de 3 Bandas',
+        s1B3Desc: 'Graves · Médios · Agudos (3 barras)',
+        s1BadgeSimple: 'Som original básico',
+        s1B2Title: 'EQ de 2 Bandas',
+        s1B2Desc: 'Graves · Agudos (2 barras)',
+        s1MoreLabel: 'Seu carro tem 5 ou 7 barras de ajuste?',
+        s1B5Title: 'EQ de 5 Bandas',
+        s1B5Desc: 'Tesla · Multimídia moderna',
+        s1B7Title: 'EQ de 7 Bandas',
+        s1B7Desc: 'Som Premium · Equalizador gráfico',
+        s1FooterNote: 'Processamento 100% local pelo microfone do celular, sem servidores externos ou custos.',
+
+        btnBackS1: '← Trocar bandas',
+        s2SelectedBadge: 'EQ de {n} Bandas',
+        s2PauseReminder: '<strong>Pause músicas ou rádio</strong> antes e deixe o EQ do carro em <strong>0</strong>.',
+        tabDefault: 'Padrão (Cabo · CarPlay)',
+        tabFm: 'Rádio FM (Para Bluetooth)',
+        modeDescDefault: 'Ideal via cabo USB, CarPlay, Android Auto ou AUX. O app reproduz ruído rosa calibrado.',
+        modeDescFm: 'Evita perda de qualidade do Bluetooth. Sintonize o rádio FM em chiado vazio antes de medir.',
+        volMeterTitle: 'Guia de Volume em Tempo Real',
+        volPrecheckStart: 'Testar Volume',
+        volPrecheckStop: 'Parar Teste',
+        volStatusIdle: 'Toque para ajustar o volume na faixa ideal',
+        volStatusLow: 'Muito baixo — aumente um pouco o volume',
+        volStatusGood: 'Volume ideal! (Nível de conversa em voz alta)',
+        volStatusHigh: 'Muito alto — abaixe um pouco o volume',
+        volTargetTag: 'Alvo 65–75 dB',
+        s2Fig8Title: 'Mova o celular em formato de 8 (∞) a 25–30 cm do rosto',
+        s2Fig8Hint: 'Coleta a média espacial ao redor do motorista durante 10 segundos.',
+        btnStartMeasure: 'Iniciar Medição de 10s',
+        btnMeasuring: 'Medindo... Mova lentamente em 8',
+        btnDemoPreview: 'Ver Resultado Demo',
+
+        btnRemeasure: '← Medir novamente',
+        s3BadgeLive: 'Análise Concluída',
+        s3BadgeDemo: 'Simulação Demo',
+        btWarnTitle: 'Modo Chamada Bluetooth (HFP) Detectado',
+        btWarnDesc: 'Agudos acima de 3,5 kHz foram cortados. No Bluetooth, use o modo <strong>Rádio FM</strong> em frequência vazia.',
+        s3EqTag: 'OTIMIZADO HARMAN TARGET',
+        s3EqTitle: 'Configuração EQ Recomendada',
+        s3ScaleLabel: 'Escala Máx',
+        s3EqInstruction: 'Ajuste cada barra no menu de som do carro para os valores abaixo.',
+        centeringTitle: 'Dica de Centralização para 1 Motorista',
+        centeringSub: 'Centraliza os vocais no painel ao dirigir sozinho',
+        centeringDetail: 'Em carros com volante à esquerda, o falante esquerdo fica mais perto. Mova o <strong>Balanço (Balance)</strong> <strong>+{shift} ponto(s) para a Direita (R)</strong> para centralizar a voz.',
+
+        refTitle: 'Áudio de Teste Antes / Depois',
+        refLoopBadge: 'Loop 16s',
+        refSubtitle: 'Baixo Acústico · Harmonia Vocal · Pratos',
+        refVolGuide: 'Ouça no <strong>mesmo volume usado na medição</strong>. Volume muito baixo esconde a limpeza dos graves e a clareza vocal. Alterne o EQ do carro entre <strong>0</strong> e os <strong>valores recomendados</strong>.',
+        refDbLow: '{db} dB · Aumente um pouco',
+        refDbGood: '{db} dB · Volume ideal',
+        refDbHigh: '{db} dB · Muito alto',
+
+        reportTitle: 'Relatório de Diagnóstico Acústico',
+        reportScore: 'Equilíbrio +{pct}%',
+        reportSec1: '1. Qual era o problema? (Medição Real)',
+        reportSec2: '2. Melhorias após aplicar o ajuste',
+        reportSec3: '3. Guia de comparação auditiva',
+        issueBoom: 'Portas e vidros geravam excesso de médio-graves (120–300 Hz), abafando os vocais.',
+        issueDull: 'Bancos e teto absorviam agudos (4 kHz+), deixando o som um pouco opaco.',
+        issueHarsh: 'Um pico ressonante em 2–4 kHz causava fadiga auditiva em volumes mais altos.',
+        issueBalanced: 'A cabine tem boa base equilibrada, com espaço para dar firmeza aos graves e abrir detalhes.',
+        benefit1: '<strong>Palco Sonoro e Separação:</strong> Reduzir a ressonância dos graves separa vocais e instrumentos.',
+        benefit2: '<strong>Mais Microdetalhes:</strong> Respiração vocal, cordas acústicas e pratos ganham definição.',
+        benefit3: '<strong>Menos Fadiga em Viagens:</strong> Suaviza picos agressivos para ouvir com conforto por horas.',
+        listenGuide: 'Toque uma música vocal conhecida e alterne o EQ entre 0 e o recomendado, focando na <strong>clareza da voz</strong>.',
+
+        graphToggleTitle: 'Comparação de Resposta de Frequência (40 Hz – 16 kHz)',
+        graphLegMeas: 'Cabine Medida',
+        graphLegTarget: 'Alvo Harman',
+        graphLegPred: 'Curva Prevista',
+        toastMicDenied: 'Permissão de microfone negada. Autorize o acesso ou use o modo Demo.',
+        toastAudioErr: 'Não foi possível iniciar o áudio.',
+        bandNames: {
+          2: ['Graves', 'Agudos'],
+          3: ['Graves', 'Médios', 'Agudos'],
+          5: ['60Hz', '230Hz', '910Hz', '3.6kHz', '14kHz'],
+          7: ['60Hz', '150Hz', '400Hz', '1kHz', '2.5kHz', '6.3kHz', '15kHz']
+        }
+      },
+
+      ar: {
+        dir: 'rtl',
+        appTitle: 'CarEQ Fit',
+        docTitle: 'CarEQ Fit — مُعاير صوتيات السيارة الأصلي',
+        hdrSubtitle: 'مُعاير صوتيات السيارة الأصلي',
+        btnTheory: 'مبدأ العمل',
+        introBadge: 'منحنى هارمان للسيارات (Harman Target)',
+        introTitle: 'لماذا لا يُعد الخط المستقيم مثالياً داخل السيارة؟',
+        introDesc: 'ضوضاء الطريق وانعكاسات الزجاج تجعل الصوت المستقيم حاداً ومزعجاً أثناء القيادة. يمنحك معيار هارمان جهيراً متوازناً وينعّم الترددات العالية لصوت غني ومريح للأذن.',
+        introLegFlat: 'خط مستقيم (حاد داخل المقصورة)',
+        introLegHarman: 'هدف هارمان (توازن مثالي)',
+        introPillar1: 'تعويض ضوضاء الطريق',
+        introPillar2: 'وضوح صوت المغني',
+        introPillar3: 'تقليل إجهاد الأذن',
+        btnStartNow: 'الانتقال إلى الضبط ←',
+
+        s1StepTag: 'الخطوة 1 · اختر نوع معادل الصوت (EQ)',
+        s1Title: 'كم عدد أشرطة الضبط في شاشة الصوت بسيارتك؟',
+        s1Subtitle: 'قارن قائمة إعدادات الصوت في سيارتك مع الرسوم التوضيحية أدناه.',
+        s1BadgeCommon: 'الأكثر شيوعاً',
+        s1B3Title: 'معادل 3 نطاقات',
+        s1B3Desc: 'جهير · وسط · حاد (3 أشرطة)',
+        s1BadgeSimple: 'نظام أساسي',
+        s1B2Title: 'معادل نطاقين (2)',
+        s1B2Desc: 'جهير · حاد (شريطان)',
+        s1MoreLabel: 'هل تحتوي شاشتك على 5 أو 7 أشرطة ضبط؟',
+        s1B5Title: 'معادل 5 نطاقات',
+        s1B5Desc: 'تسلا · الشاشات الحديثة',
+        s1B7Title: 'معادل 7 نطاقات',
+        s1B7Desc: 'أنظمة فاخرة · معادل رسومي',
+        s1FooterNote: 'معالجة محلية 100% عبر ميكروفون الهاتف والمتصفح خلال 10 ثوانٍ دون خوادم خارجية.',
+
+        btnBackS1: 'تغيير النطاقات →',
+        s2SelectedBadge: 'تم اختيار {n} نطاقات',
+        s2PauseReminder: '<strong>أوقف الموسيقى أو الراديو مؤقتاً</strong> أولاً، وأعد جميع إعدادات EQ في السيارة إلى <strong>0</strong>.',
+        tabDefault: 'قياسي (سلكي · CarPlay)',
+        tabFm: 'راديو FM (للبلوتوث)',
+        modeDescDefault: 'مثالي عند التوصيل بكابل USB أو CarPlay أو Android Auto أو AUX. يُصدر التطبيق ضوضاء وردية معايرة.',
+        modeDescFm: 'لتجنب ضعف جودة مكالمات البلوتوث، اضبط راديو FM على تردد فارغ (تشويش) قبل بدء القياس.',
+        volMeterTitle: 'مقياس مستوى الصوت المباشر',
+        volPrecheckStart: 'فحص مستوى الصوت',
+        volPrecheckStop: 'إيقاف الفحص',
+        volStatusIdle: 'اضغط لضبط صوت السيارة ضمن المنطقة المثالية',
+        volStatusLow: 'الصوت منخفض — ارفع صوت السيارة قليلاً',
+        volStatusGood: 'مستوى صوت مثالي! (يعادل التحدث بصوت مرتفع قليلاً)',
+        volStatusHigh: 'الصوت مرتفع جداً — اخفض الصوت قليلاً',
+        volTargetTag: 'المثالي 65–75 dB',
+        s2Fig8Title: 'حرّك الهاتف بشكل رقم 8 (∞) ببطء على بُعد 25–30 سم من وجهك',
+        s2Fig8Hint: 'يجمع المتوسط الصوتي المكاني حول مقعد السائق لمدة 10 ثوانٍ بدقة.',
+        btnStartMeasure: 'بدء القياس لمدة 10 ثوانٍ',
+        btnMeasuring: 'جارٍ القياس... استمر في التحريك بشكل 8',
+        btnDemoPreview: 'معاينة النتيجة ببيانات تجريبية',
+
+        btnRemeasure: 'إعادة القياس →',
+        s3BadgeLive: 'اكتمل التحليل الفعلي',
+        s3BadgeDemo: 'نتيجة محاكاة تجريبية',
+        btWarnTitle: 'تم اكتشاف تقييد نطاق البلوتوث (HFP)',
+        btWarnDesc: 'تم قطع الترددات فوق 3.5kHz أثناء القياس. عند استخدام البلوتوث، اختر وضع <strong>راديو FM</strong> على تردد فارغ لدقة أعلى.',
+        s3EqTag: 'HARMAN TARGET OPTIMIZED',
+        s3EqTitle: 'إعدادات EQ الموصى بها لسيارتك',
+        s3ScaleLabel: 'أقصى تدريج',
+        s3EqInstruction: 'اضبط كل شريط في قائمة الصوت بسيارتك وفق الأرقام أدناه.',
+        centeringTitle: 'نصيحة التمركز للسائق المنفرد',
+        centeringSub: 'تضع صوت المغني في منتصف لوحة القيادة عند القيادة بمفردك',
+        centeringDetail: 'في السيارات ذات المقود الأيسر، يكون مكبر الباب الأيسر أقرب لأذنيك. حرّك <strong>توازن الصوت (Balance)</strong> بمقدار <strong>+{shift} خطوة نحو اليمين (R)</strong> لتوسيط الصوت.',
+
+        refTitle: 'مقطع اختبار الصوت قبل / بعد',
+        refLoopBadge: 'تكرار 16ث',
+        refSubtitle: 'جهير أكوستيك · تناغم صوتي · صنج عالي',
+        refVolGuide: 'استمع <strong>بنفس مستوى الصوت الذي ضبطته أثناء القياس</strong>. إذا كان الصوت منخفضاً جداً فلن يظهر فرق نقاء الصوت بوضوح. بدّل إعدادات EQ في السيارة بين <strong>0</strong> و<strong>القيم الموصى بها</strong>.',
+        refDbLow: '{db} dB · ارفع الصوت قليلاً',
+        refDbGood: '{db} dB · مستوى صوت مثالي',
+        refDbHigh: '{db} dB · مرتفع جداً',
+
+        reportTitle: 'تقرير التشخيص الصوتي لسيارتك',
+        reportScore: 'تحسن التوازن +{pct}%',
+        reportSec1: '1. ما كانت المشكلة؟ (التحليل الفعلي)',
+        reportSec2: '2. التحسينات بعد تطبيق الإعدادات',
+        reportSec3: '3. دليل المقارنة السمعية',
+        issueBoom: 'تسببت انعكاسات الأبواب والزجاج في تضخم الجهير المتوسط (120–300Hz) مما غطى على وضوح صوت المغني.',
+        issueDull: 'امتصت المقاعد والسقف الترددات العالية (فوق 4kHz) مما جعل الصوت يبدو مكتوماً قليلاً.',
+        issueHarsh: 'وجود ذروة رنين حادة عند 2–4kHz تسبب إجهاداً للأذن عند رفع مستوى الصوت.',
+        issueBalanced: 'توازن المقصورة الأساسي جيد، مع إمكانية تعزيز تماسك الجهير ضد ضوضاء الطريق وإبراز التفاصيل.',
+        benefit1: '<strong>اتساع المسرح الصوتي:</strong> تقليل تضخم الجهير يفصل صوت المغني بوضوح عن الآلات الموسيقية.',
+        benefit2: '<strong>تفاصيل أدق:</strong> تبرز نبرات الصوت والأوتار والصنج بوضوح ونقاء أكبر.',
+        benefit3: '<strong>راحة في الرحلات الطويلة:</strong> تنعيم الذروات الحادة يقلل إجهاد الأذن أثناء القيادة الطويلة.',
+        listenGuide: 'شغّل أغنية صوتية مألوفة وبدّل بين 0 والقيم الموصى بها، وركّز على <strong>وضوح الصوت وتوزيع الآلات</strong>.',
+
+        graphToggleTitle: 'مقارنة استجابة التردد (40Hz – 16kHz)',
+        graphLegMeas: 'القياس الفعلي',
+        graphLegTarget: 'هدف هارمان',
+        graphLegPred: 'المنحنى المتوقع',
+        toastMicDenied: 'تم رفض إذن الميكروفون. يرجى السماح بالوصول أو استخدام المعاينة التجريبية.',
+        toastAudioErr: 'تعذر تهيئة نظام الصوت.',
+        bandNames: {
+          2: ['الجهير (Bass)', 'الحاد (Treble)'],
+          3: ['الجهير (Bass)', 'الوسط (Mid)', 'الحاد (Treble)'],
+          5: ['60Hz', '230Hz', '910Hz', '3.6kHz', '14kHz'],
+          7: ['60Hz', '150Hz', '400Hz', '1kHz', '2.5kHz', '6.3kHz', '15kHz']
+        }
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 2. APPLICATION STATE & ACOUSTIC TARGET ENGINE
+     * =========================================================================
+     */
+    const STANDARD_FREQS = [40, 63, 100, 160, 250, 400, 630, 1000, 1600, 2500, 4000, 6300, 10000, 16000];
+    const HARMAN_TARGET_DB = [4.8, 4.5, 3.8, 2.4, 0.8, 0.0, -0.3, -0.5, -0.8, -1.2, -1.8, -2.5, -3.3, -4.2];
+
+    const BAND_CENTER_FREQS = {
+      2: [100, 6300],
+      3: [100, 1000, 6300],
+      5: [63, 250, 1000, 4000, 12000],
+      7: [63, 160, 400, 1000, 2500, 6300, 14000]
+    };
+
+    const AppState = {
+      lang: 'ko',
+      step: 0,
+      bandCount: 3,
+      maxScale: 10,
+      measureMode: 'default',
+      isDemoResult: false,
+      btNarrowbandDetected: false,
+      centeringEnabled: false,
+      measuredCurveDb: [],
+      rawDeltaDb: [],
+      recommendedSteps: [],
+      predictedCurveDb: []
+    };
+
+    // Runtime Audio & Animation Handles
+    let fig8Raf = null;
+    let isPrecheckingVol = false;
+    let volCtx = null;
+    let volStream = null;
+    let volAnalyser = null;
+    let volNoise = null;
+    let volRaf = null;
+
+    let isMeasuring = false;
+    let measCtx = null;
+    let measStream = null;
+    let measAnalyser = null;
+    let measNoise = null;
+    let measRaf = null;
+
+    let isRefPlaying = false;
+    let refCtx = null;
+    let refMasterGain = null;
+    let refLoopInterval = null;
+    let refProgressRaf = null;
+    let refStartTimestamp = 0;
+    let refMicStream = null;
+    let refMicAnalyser = null;
+    let micGranted = false;
+
+    const RING_CIRC = 2 * Math.PI * 20;
+
+    function initLanguage() {
+      const savedLang = localStorage.getItem('careq_lang');
+      if (savedLang && I18N[savedLang]) {
+        AppState.lang = savedLang;
+      } else {
+        const navLang = (navigator.language || 'en').toLowerCase().slice(0, 2);
+        AppState.lang = I18N[navLang] ? navLang : 'en';
+      }
+
+      const savedScale = parseInt(localStorage.getItem('careq_max_scale'), 10);
+      if ([10, 9, 6, 5].includes(savedScale)) {
+        AppState.maxScale = savedScale;
+      }
+
+      document.getElementById('lang-select').value = AppState.lang;
+      applyTranslations();
+    }
+
+    function t(key) {
+      const dict = I18N[AppState.lang] || I18N.en;
+      return dict[key] !== undefined ? dict[key] : (I18N.en[key] || key);
+    }
+
+    function applyTranslations() {
+      const dict = I18N[AppState.lang] || I18N.en;
+      document.documentElement.lang = AppState.lang;
+      document.documentElement.dir = dict.dir;
+      document.title = t('docTitle');
+
+      // Brand Header
+      document.getElementById('hdr-brand-name').textContent = t('appTitle');
+      document.getElementById('hdr-subtitle').textContent = t('hdrSubtitle');
+      document.getElementById('btn-open-theory').textContent = t('btnTheory');
+
+      // Screen 0
+      document.getElementById('intro-badge').textContent = t('introBadge');
+      document.getElementById('intro-title').textContent = t('introTitle');
+      document.getElementById('intro-desc').textContent = t('introDesc');
+      document.getElementById('intro-legend-flat').textContent = t('introLegFlat');
+      document.getElementById('intro-legend-harman').textContent = t('introLegHarman');
+      document.getElementById('intro-pillar-1').textContent = t('introPillar1');
+      document.getElementById('intro-pillar-2').textContent = t('introPillar2');
+      document.getElementById('intro-pillar-3').textContent = t('introPillar3');
+      document.getElementById('btn-start-now').textContent = t('btnStartNow');
+
+      // Screen 1
+      document.getElementById('s1-step-tag').textContent = t('s1StepTag');
+      document.getElementById('s1-title').textContent = t('s1Title');
+      document.getElementById('s1-subtitle').textContent = t('s1Subtitle');
+      document.getElementById('s1-badge-common').textContent = t('s1BadgeCommon');
+      document.getElementById('s1-b3-title').textContent = t('s1B3Title');
+      document.getElementById('s1-b3-desc').textContent = t('s1B3Desc');
+      document.getElementById('s1-badge-simple').textContent = t('s1BadgeSimple');
+      document.getElementById('s1-b2-title').textContent = t('s1B2Title');
+      document.getElementById('s1-b2-desc').textContent = t('s1B2Desc');
+      document.getElementById('s1-more-label').textContent = t('s1MoreLabel');
+      document.getElementById('s1-b5-title').textContent = t('s1B5Title');
+      document.getElementById('s1-b5-desc').textContent = t('s1B5Desc');
+      document.getElementById('s1-b7-title').textContent = t('s1B7Title');
+      document.getElementById('s1-b7-desc').textContent = t('s1B7Desc');
+      document.getElementById('s1-footer-note').textContent = t('s1FooterNote');
+
+      // Screen 2
+      document.getElementById('btn-back-to-s1').textContent = t('btnBackS1');
+      document.getElementById('s2-selected-badge').textContent = t('s2SelectedBadge').replace('{n}', AppState.bandCount);
+      document.getElementById('s2-pause-reminder').innerHTML = t('s2PauseReminder');
+      document.getElementById('tab-mode-default').textContent = t('tabDefault');
+      document.getElementById('tab-mode-fm').textContent = t('tabFm');
+      document.getElementById('s2-mode-desc').textContent = AppState.measureMode === 'default' ? t('modeDescDefault') : t('modeDescFm');
+      document.getElementById('vol-meter-title').textContent = t('volMeterTitle');
+      document.getElementById('vol-precheck-label').textContent = isPrecheckingVol ? t('volPrecheckStop') : t('volPrecheckStart');
+      if (!isPrecheckingVol && !isMeasuring) {
+        document.getElementById('vol-status-text').textContent = t('volStatusIdle');
+      }
+      document.getElementById('vol-target-tag').textContent = t('volTargetTag');
+      document.getElementById('s2-fig8-title').textContent = t('s2Fig8Title');
+      document.getElementById('s2-fig8-hint').textContent = t('s2Fig8Hint');
+      document.getElementById('btn-start-measure').textContent = isMeasuring ? t('btnMeasuring') : t('btnStartMeasure');
+      document.getElementById('btn-demo-preview').textContent = t('btnDemoPreview');
+
+      // Screen 3
+      document.getElementById('btn-remeasure').textContent = t('btnRemeasure');
+      document.getElementById('s3-source-badge').textContent = AppState.isDemoResult ? t('s3BadgeDemo') : t('s3BadgeLive');
+      document.getElementById('bt-warn-title').textContent = t('btWarnTitle');
+      document.getElementById('bt-warn-desc').innerHTML = t('btWarnDesc');
+      document.getElementById('s3-eq-tag').textContent = t('s3EqTag');
+      document.getElementById('s3-eq-title').textContent = t('s3EqTitle');
+      document.getElementById('s3-scale-label').textContent = t('s3ScaleLabel');
+      document.getElementById('s3-eq-instruction').textContent = t('s3EqInstruction');
+      document.getElementById('centering-title').textContent = t('centeringTitle');
+      document.getElementById('centering-sub').textContent = t('centeringSub');
+      updateCenteringUI();
+
+      document.getElementById('ref-title').textContent = t('refTitle');
+      document.getElementById('ref-loop-badge').textContent = t('refLoopBadge');
+      document.getElementById('ref-subtitle').textContent = t('refSubtitle');
+      document.getElementById('ref-vol-guide').innerHTML = t('refVolGuide');
+
+      document.getElementById('report-card-title').textContent = t('reportTitle');
+      document.getElementById('report-sec1-label').textContent = t('reportSec1');
+      document.getElementById('report-sec2-label').textContent = t('reportSec2');
+      document.getElementById('report-sec3-label').textContent = t('reportSec3');
+
+      document.getElementById('graph-toggle-title').textContent = t('graphToggleTitle');
+      document.getElementById('graph-leg-meas').textContent = t('graphLegMeas');
+      document.getElementById('graph-leg-target').textContent = t('graphLegTarget');
+      document.getElementById('graph-leg-pred').textContent = t('graphLegPred');
+
+      if (AppState.step === 3 && AppState.rawDeltaDb.length > 0) {
+        renderEqFaders();
+        renderDiagnosisReport();
+        if (!document.getElementById('graph-panel').classList.contains('hidden')) {
+          drawFrequencyComparisonChart();
+        }
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('studio-toast');
+      const txt = document.getElementById('studio-toast-text');
+      txt.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 3600);
+    }
+
+    /**
+     * =========================================================================
+     * 3. SCREEN NAVIGATION (MANUAL ADVANCE FROM SCREEN 0)
+     * =========================================================================
+     */
+    function goToStep(stepNum) {
+      if (isPrecheckingVol) stopVolumePrecheck();
+      if (isMeasuring) stopMeasurement(true);
+      if (stepNum !== 3 && isRefPlaying) stopReferenceAudio();
+
+      AppState.step = stepNum;
+      [0, 1, 2, 3].forEach((n) => {
+        const panel = document.getElementById(`screen-${n}`);
+        if (panel) panel.classList.toggle('hidden', n !== stepNum);
+      });
+
+      if (stepNum === 0) {
+        replayIntroCurveAnimation();
+      } else if (stepNum === 2) {
+        document.getElementById('s2-selected-badge').textContent = t('s2SelectedBadge').replace('{n}', AppState.bandCount);
+        startFigure8Loop();
+        drawIdleRta();
+      } else if (stepNum === 3) {
+        updateScalePillsUI();
+        renderEqFaders();
+        renderDiagnosisReport();
+        if (!document.getElementById('graph-panel').classList.contains('hidden')) {
+          drawFrequencyComparisonChart();
+        }
+      }
+    }
+
+    function replayIntroCurveAnimation() {
+      const path = document.getElementById('intro-harman-path');
+      if (path) {
+        path.classList.remove('animate-draw-curve');
+        void path.offsetWidth;
+        path.classList.add('animate-draw-curve');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 4. WEB AUDIO ENGINE: PINK NOISE, SPL VOLUME METER & 10-SEC MMM CAPTURE
+     * =========================================================================
+     */
+    function createPinkNoiseBuffer(ctx, seconds = 4) {
+      const length = ctx.sampleRate * seconds;
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < length; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + white * 0.0555179;
+        b1 = 0.99332 * b1 + white * 0.0750759;
+        b2 = 0.96900 * b2 + white * 0.1538520;
+        b3 = 0.86650 * b3 + white * 0.3104856;
+        b4 = 0.55000 * b4 + white * 0.5329522;
+        b5 = -0.7616 * b5 - white * 0.0168980;
+        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
+        b6 = white * 0.115926;
+      }
+      return buffer;
+    }
+
+    function computeEstimatedSpl(analyser, timeBuf) {
+      analyser.getFloatTimeDomainData(timeBuf);
+      let sumSq = 0;
+      for (let i = 0; i < timeBuf.length; i++) {
+        sumSq += timeBuf[i] * timeBuf[i];
+      }
+      const rms = Math.sqrt(sumSq / timeBuf.length);
+      const dbfs = 20 * Math.log10(Math.max(rms, 1e-6));
+      return Math.max(45, Math.min(95, dbfs + 102));
+    }
+
+    function updateVolumeMeterUI(splDb) {
+      const badge = document.getElementById('vol-db-badge');
+      const fill = document.getElementById('vol-level-fill');
+      const status = document.getElementById('vol-status-text');
+      const rounded = Math.round(splDb);
+      const pct = Math.max(4, Math.min(100, ((splDb - 45) / 50) * 100));
+
+      badge.textContent = `${rounded} dB`;
+      fill.style.width = `${pct.toFixed(1)}%`;
+
+      if (splDb < 65) {
+        badge.className = 'px-2 py-0.5 rounded-full bg-bronzeSoft text-bronze text-[10.5px] font-bold tabular-nums';
+        fill.className = 'h-full rounded-full bg-bronze transition-all duration-100';
+        status.className = 'text-bronze font-semibold truncate';
+        status.textContent = t('volStatusLow');
+      } else if (splDb <= 75) {
+        badge.className = 'px-2 py-0.5 rounded-full bg-sageSoft text-sage text-[10.5px] font-bold tabular-nums';
+        fill.className = 'h-full rounded-full bg-sage transition-all duration-100';
+        status.className = 'text-sage font-semibold truncate';
+        status.textContent = t('volStatusGood');
+      } else {
+        badge.className = 'px-2 py-0.5 rounded-full bg-coralSoft text-coral text-[10.5px] font-bold tabular-nums';
+        fill.className = 'h-full rounded-full bg-coral transition-all duration-100';
+        status.className = 'text-coral font-semibold truncate';
+        status.textContent = t('volStatusHigh');
+      }
+    }
+
+    function resetVolumeMeterUI() {
+      const badge = document.getElementById('vol-db-badge');
+      const fill = document.getElementById('vol-level-fill');
+      const status = document.getElementById('vol-status-text');
+      const dot = document.getElementById('vol-precheck-dot');
+      const label = document.getElementById('vol-precheck-label');
+
+      badge.textContent = '-- dB';
+      badge.className = 'px-2 py-0.5 rounded-full bg-atelierSoft text-inkSecondary text-[10.5px] font-bold tabular-nums';
+      fill.style.width = '0%';
+      fill.className = 'h-full w-0 rounded-full bg-inkMuted transition-all duration-100';
+      status.className = 'text-inkSecondary font-medium truncate';
+      status.textContent = t('volStatusIdle');
+      dot.className = 'w-1.5 h-1.5 rounded-full bg-inkMuted';
+      label.textContent = t('volPrecheckStart');
+    }
+
+    async function startVolumePrecheck() {
+      if (isPrecheckingVol || isMeasuring) return;
+      try {
+        volStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+        });
+        micGranted = true;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        volCtx = new AudioCtx();
+        if (volCtx.state === 'suspended') await volCtx.resume();
+
+        const src = volCtx.createMediaStreamSource(volStream);
+        volAnalyser = volCtx.createAnalyser();
+        volAnalyser.fftSize = 1024;
+        src.connect(volAnalyser);
+
+        if (AppState.measureMode === 'default') {
+          const pink = createPinkNoiseBuffer(volCtx, 4);
+          volNoise = volCtx.createBufferSource();
+          volNoise.buffer = pink;
+          volNoise.loop = true;
+          const gain = volCtx.createGain();
+          gain.gain.value = 0.25;
+          volNoise.connect(gain);
+          gain.connect(volCtx.destination);
+          volNoise.start();
+        }
+
+        isPrecheckingVol = true;
+        document.getElementById('vol-precheck-dot').className = 'w-1.5 h-1.5 rounded-full bg-sage animate-pulse';
+        document.getElementById('vol-precheck-label').textContent = t('volPrecheckStop');
+
+        const timeBuf = new Float32Array(volAnalyser.fftSize);
+        let smoothSpl = 62;
+        const loop = () => {
+          if (!isPrecheckingVol || !volAnalyser) return;
+          const inst = computeEstimatedSpl(volAnalyser, timeBuf);
+          smoothSpl = smoothSpl * 0.78 + inst * 0.22;
+          updateVolumeMeterUI(smoothSpl);
+          volRaf = requestAnimationFrame(loop);
+        };
+        volRaf = requestAnimationFrame(loop);
+      } catch (_) {
+        stopVolumePrecheck();
+        showToast(t('toastMicDenied'));
+      }
+    }
+
+    function stopVolumePrecheck() {
+      isPrecheckingVol = false;
+      if (volRaf) { cancelAnimationFrame(volRaf); volRaf = null; }
+      if (volNoise) { try { volNoise.stop(); volNoise.disconnect(); } catch (_) {} volNoise = null; }
+      if (volStream) { volStream.getTracks().forEach((tr) => tr.stop()); volStream = null; }
+      if (volCtx) { try { volCtx.close(); } catch (_) {} volCtx = null; }
+      volAnalyser = null;
+      resetVolumeMeterUI();
+    }
+
+    function startFigure8Loop() {
+      if (fig8Raf) cancelAnimationFrame(fig8Raf);
+      const puck = document.getElementById('fig8-puck');
+      const start = performance.now();
+      const animate = (now) => {
+        if (AppState.step !== 2) return;
+        const tSec = (now - start) / 1000;
+        const angle = tSec * 1.9;
+        const x = 130 + 92 * Math.sin(angle);
+        const y = 44 + 28 * Math.sin(angle * 2);
+        if (puck) puck.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+        fig8Raf = requestAnimationFrame(animate);
+      };
+      fig8Raf = requestAnimationFrame(animate);
+    }
+
+    function drawIdleRta() {
+      const canvas = document.getElementById('rta-canvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(10, rect.width * dpr);
+      canvas.height = Math.max(10, rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const bars = 28;
+      const gap = 3;
+      const barW = (rect.width - gap * (bars - 1)) / bars;
+      ctx.fillStyle = '#DCD4C8';
+      for (let i = 0; i < bars; i++) {
+        ctx.fillRect(i * (barW + gap), rect.height - 6, barW, 4);
+      }
+    }
+
+    function drawLiveRta(freqDbArray) {
+      const canvas = document.getElementById('rta-canvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (canvas.width !== Math.round(rect.width * dpr)) {
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const bars = 28;
+      const gap = 3;
+      const barW = (rect.width - gap * (bars - 1)) / bars;
+
+      for (let i = 0; i < bars; i++) {
+        const norm = i / (bars - 1);
+        const binIdx = Math.min(freqDbArray.length - 1, Math.floor(Math.pow(norm, 2.1) * (freqDbArray.length * 0.45)) + 2);
+        const dbVal = freqDbArray[binIdx];
+        const mag = Math.max(0.06, Math.min(1, (dbVal + 100) / 70));
+        const h = mag * (rect.height - 6);
+
+        ctx.fillStyle = i > 18 ? '#2E7D5B' : '#8C6239';
+        ctx.beginPath();
+        ctx.roundRect(i * (barW + gap), rect.height - h - 2, barW, h, 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    async function startMeasurement() {
+      if (isMeasuring) return;
+      if (isPrecheckingVol) stopVolumePrecheck();
+
+      const btn = document.getElementById('btn-start-measure');
+      btn.disabled = true;
+
+      try {
+        measStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+        });
+        micGranted = true;
+
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        measCtx = new AudioCtx();
+        if (measCtx.state === 'suspended') await measCtx.resume();
+
+        const micSource = measCtx.createMediaStreamSource(measStream);
+        measAnalyser = measCtx.createAnalyser();
+        measAnalyser.fftSize = 4096;
+        measAnalyser.smoothingTimeConstant = 0.65;
+        micSource.connect(measAnalyser);
+
+        if (AppState.measureMode === 'default') {
+          const pink = createPinkNoiseBuffer(measCtx, 12);
+          measNoise = measCtx.createBufferSource();
+          measNoise.buffer = pink;
+          measNoise.loop = true;
+          const gain = measCtx.createGain();
+          gain.gain.value = 0.32;
+          measNoise.connect(gain);
+          gain.connect(measCtx.destination);
+          measNoise.start();
+        }
+
+        isMeasuring = true;
+        btn.textContent = t('btnMeasuring');
+
+        const freqData = new Float32Array(measAnalyser.frequencyBinCount);
+        const timeData = new Float32Array(measAnalyser.fftSize);
+        const accumPower = new Float64Array(STANDARD_FREQS.length);
+        let sampleFrames = 0;
+        let smoothSpl = 68;
+
+        const durationMs = 10000;
+        const startTime = performance.now();
+        const nyquist = measCtx.sampleRate / 2;
+
+        const tick = (now) => {
+          if (!isMeasuring) return;
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / durationMs);
+          const secLeft = Math.ceil(Math.max(0, durationMs - elapsed) / 1000);
+
+          document.getElementById('measure-timer-text').textContent = `${secLeft}s`;
+          document.getElementById('measure-ring').style.strokeDashoffset = (RING_CIRC * (1 - progress)).toFixed(2);
+
+          const instSpl = computeEstimatedSpl(measAnalyser, timeData);
+          smoothSpl = smoothSpl * 0.8 + instSpl * 0.2;
+          updateVolumeMeterUI(smoothSpl);
+
+          measAnalyser.getFloatFrequencyData(freqData);
+          drawLiveRta(freqData);
+
+          if (elapsed > 1000) {
+            for (let fIdx = 0; fIdx < STANDARD_FREQS.length; fIdx++) {
+              const targetHz = STANDARD_FREQS[fIdx];
+              const bin = Math.round((targetHz / nyquist) * freqData.length);
+              if (bin >= 1 && bin < freqData.length - 1) {
+                const avgDb = (freqData[bin - 1] + freqData[bin] + freqData[bin + 1]) / 3;
+                accumPower[fIdx] += Math.pow(10, avgDb / 10);
+              }
+            }
+            sampleFrames++;
+          }
+
+          if (progress < 1) {
+            measRaf = requestAnimationFrame(tick);
+          } else {
+            finalizeMeasurement(accumPower, Math.max(1, sampleFrames));
+          }
+        };
+
+        measRaf = requestAnimationFrame(tick);
+      } catch (_) {
+        stopMeasurement(true);
+        showToast(t('toastMicDenied'));
+      }
+    }
+
+    function stopMeasurement(resetUi) {
+      isMeasuring = false;
+      if (measRaf) { cancelAnimationFrame(measRaf); measRaf = null; }
+      if (measNoise) { try { measNoise.stop(); measNoise.disconnect(); } catch (_) {} measNoise = null; }
+      if (measStream) { measStream.getTracks().forEach((tr) => tr.stop()); measStream = null; }
+      if (measCtx) { try { measCtx.close(); } catch (_) {} measCtx = null; }
+      measAnalyser = null;
+
+      if (resetUi) {
+        document.getElementById('measure-timer-text').textContent = '10s';
+        document.getElementById('measure-ring').style.strokeDashoffset = '0';
+        const btn = document.getElementById('btn-start-measure');
+        btn.disabled = false;
+        btn.textContent = t('btnStartMeasure');
+        resetVolumeMeterUI();
+        drawIdleRta();
+      }
+    }
+
+    function finalizeMeasurement(accumPower, frames) {
+      stopMeasurement(true);
+      const rawDb = STANDARD_FREQS.map((_, idx) => 10 * Math.log10(Math.max(accumPower[idx] / frames, 1e-12)));
+      const ref1k = rawDb[7];
+      const normalized = rawDb.map((v, idx) => {
+        const octOffset = Math.log2(STANDARD_FREQS[idx] / 1000) * 1.6;
+        return Number(((v - ref1k) + octOffset).toFixed(2));
+      });
+
+      const highAvg = (normalized[10] + normalized[11] + normalized[12]) / 3;
+      const midAvg = (normalized[6] + normalized[7] + normalized[8]) / 3;
+      AppState.btNarrowbandDetected = (AppState.measureMode === 'default') && (midAvg - highAvg > 14.5);
+      AppState.isDemoResult = false;
+
+      computeRecommendationsFromCurve(normalized);
+      goToStep(3);
+    }
+
+    function runDemoSimulation() {
+      const demoMeasured = [2.2, 5.4, 7.6, 6.2, 3.1, 0.8, -0.4, 0.0, -1.3, 0.9, -2.8, -4.6, -6.1, -7.4];
+      AppState.btNarrowbandDetected = false;
+      AppState.isDemoResult = true;
+      computeRecommendationsFromCurve(demoMeasured);
+      goToStep(3);
+    }
+
+    function computeRecommendationsFromCurve(measuredCurve) {
+      AppState.measuredCurveDb = measuredCurve;
+      const centers = BAND_CENTER_FREQS[AppState.bandCount];
+
+      const rawCorrections = centers.map((centerHz) => {
+        let weightedErr = 0;
+        let weightSum = 0;
+        for (let i = 0; i < STANDARD_FREQS.length; i++) {
+          const octDist = Math.abs(Math.log2(STANDARD_FREQS[i] / centerHz));
+          const bandwidth = AppState.bandCount <= 3 ? 1.5 : 0.85;
+          if (octDist <= bandwidth * 1.4) {
+            const w = Math.exp(-0.5 * Math.pow(octDist / (bandwidth * 0.65), 2));
+            const err = HARMAN_TARGET_DB[i] - measuredCurve[i];
+            weightedErr += err * w;
+            weightSum += w;
+          }
+        }
+        const physicalDb = weightSum > 0 ? (weightedErr / weightSum) * 0.72 : 0;
+        return Math.max(-9, Math.min(9, physicalDb));
+      });
+
+      AppState.rawDeltaDb = rawCorrections;
+      recalculateScaledSteps();
+    }
+
+    function recalculateScaledSteps() {
+      const scale = AppState.maxScale;
+      AppState.recommendedSteps = AppState.rawDeltaDb.map((db) => {
+        const rawStep = Math.round((db / 9.0) * scale);
+        return Math.max(-scale, Math.min(scale, rawStep));
+      });
+
+      const centers = BAND_CENTER_FREQS[AppState.bandCount];
+      AppState.predictedCurveDb = AppState.measuredCurveDb.map((measVal, fIdx) => {
+        const hz = STANDARD_FREQS[fIdx];
+        let appliedDb = 0;
+        centers.forEach((cHz, bIdx) => {
+          const octDist = Math.abs(Math.log2(hz / cHz));
+          const qWidth = AppState.bandCount <= 3 ? 1.35 : 0.75;
+          const stepDb = (AppState.recommendedSteps[bIdx] / scale) * 9.0;
+          appliedDb += stepDb * Math.exp(-0.5 * Math.pow(octDist / qWidth, 2));
+        });
+        return Number((measVal + appliedDb).toFixed(2));
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 5. SCREEN 3 UI RENDERING (FADERS, SCALE PILLS, CENTERING, REPORT, CHART)
+     * =========================================================================
+     */
+    function updateScalePillsUI() {
+      document.querySelectorAll('.scale-pill').forEach((btn) => {
+        const val = parseInt(btn.dataset.maxScale, 10);
+        if (val === AppState.maxScale) {
+          btn.className = 'scale-pill px-2 py-1 rounded-lg text-[11px] font-extrabold bg-bronze text-white transition-colors';
+        } else {
+          btn.className = 'scale-pill px-2 py-1 rounded-lg text-[11px] font-bold text-inkSecondary hover:text-inkPrimary transition-colors';
+        }
+      });
+    }
+
+    function renderEqFaders() {
+      const grid = document.getElementById('eq-faders-grid');
+      const btBanner = document.getElementById('bt-hfp-warning');
+      btBanner.classList.toggle('hidden', !AppState.btNarrowbandDetected);
+
+      const names = (I18N[AppState.lang]?.bandNames?.[AppState.bandCount]) || I18N.en.bandNames[AppState.bandCount];
+      const count = AppState.bandCount;
+
+      grid.className = count <= 3
+        ? `grid grid-cols-${count} gap-2.5`
+        : 'grid grid-cols-3 sm:grid-cols-5 gap-2';
+
+      grid.innerHTML = '';
+      AppState.recommendedSteps.forEach((stepVal, idx) => {
+        const signStr = stepVal > 0 ? `+${stepVal}` : `${stepVal}`;
+        const pct = 50 + (stepVal / AppState.maxScale) * 42;
+        const valueColor = stepVal > 0 ? 'text-bronze' : (stepVal < 0 ? 'text-slateBlue' : 'text-inkSecondary');
+        const thumbColor = stepVal > 0 ? 'bg-bronze' : (stepVal < 0 ? 'bg-slateBlue' : 'bg-inkSecondary');
+
+        const card = document.createElement('div');
+        card.className = 'bg-atelierBg border border-atelierBorder rounded-2xl p-3 flex flex-col items-center gap-2.5';
+        card.innerHTML = `
+          <span class="text-[11px] font-bold text-inkSecondary text-center truncate w-full">${names[idx] || `Band ${idx + 1}`}</span>
+          <div class="text-lg sm:text-xl font-extrabold tabular-nums ${valueColor}">${signStr}</div>
+          <div class="w-3 h-24 rounded-full bg-atelierSoft fader-track relative flex justify-center border border-atelierBorder">
+            <div class="absolute top-1/2 -translate-y-1/2 w-5 h-0.5 bg-inkMuted/60"></div>
+            <div class="w-6 h-3 rounded-full ${thumbColor} shadow-sm absolute -translate-y-1/2 transition-all duration-300" style="bottom: calc(${pct}% - 6px);"></div>
+          </div>
+          <span class="text-[10px] font-semibold text-inkMuted tabular-nums">-${AppState.maxScale} ~ +${AppState.maxScale}</span>
+        `;
+        grid.appendChild(card);
+      });
+
+      updateCenteringUI();
+    }
+
+    function updateCenteringUI() {
+      const toggleBtn = document.getElementById('btn-toggle-centering');
+      const knob = document.getElementById('centering-knob');
+      const detailBox = document.getElementById('centering-detail-box');
+      const shift = AppState.maxScale >= 9 ? 2 : 1;
+
+      toggleBtn.setAttribute('aria-checked', String(AppState.centeringEnabled));
+      if (AppState.centeringEnabled) {
+        toggleBtn.classList.remove('bg-atelierBorder');
+        toggleBtn.classList.add('bg-bronze');
+        knob.classList.remove('translate-x-0');
+        knob.classList.add(document.documentElement.dir === 'rtl' ? '-translate-x-5' : 'translate-x-5');
+        detailBox.classList.remove('hidden');
+        detailBox.innerHTML = t('centeringDetail').replace('{shift}', shift);
+      } else {
+        toggleBtn.classList.add('bg-atelierBorder');
+        toggleBtn.classList.remove('bg-bronze');
+        knob.classList.remove('translate-x-5', '-translate-x-5');
+        detailBox.classList.add('hidden');
+      }
+    }
+
+    function renderDiagnosisReport() {
+      const meas = AppState.measuredCurveDb;
+      if (!meas.length) return;
+
+      const bassErr = ((meas[2] - HARMAN_TARGET_DB[2]) + (meas[3] - HARMAN_TARGET_DB[3])) / 2;
+      const presenceErr = ((meas[8] - HARMAN_TARGET_DB[8]) + (meas[9] - HARMAN_TARGET_DB[9])) / 2;
+      const trebleErr = ((meas[10] - HARMAN_TARGET_DB[10]) + (meas[11] - HARMAN_TARGET_DB[11])) / 2;
+
+      const issues = [];
+      if (bassErr > 2.2) issues.push(t('issueBoom'));
+      if (trebleErr < -2.0) issues.push(t('issueDull'));
+      if (presenceErr > 2.3) issues.push(t('issueHarsh'));
+      if (issues.length === 0) issues.push(t('issueBalanced'));
+
+      document.getElementById('report-issue-text').textContent = issues.slice(0, 2).join(' ');
+
+      const benefitsList = document.getElementById('report-benefits-list');
+      benefitsList.innerHTML = `
+        <li class="flex items-start gap-2"><span class="text-sage font-bold mt-0.5">•</span><span>${t('benefit1')}</span></li>
+        <li class="flex items-start gap-2"><span class="text-sage font-bold mt-0.5">•</span><span>${t('benefit2')}</span></li>
+        <li class="flex items-start gap-2"><span class="text-sage font-bold mt-0.5">•</span><span>${t('benefit3')}</span></li>
+      `;
+
+      document.getElementById('report-listen-text').innerHTML = t('listenGuide');
+
+      let beforeErrSum = 0;
+      let afterErrSum = 0;
+      for (let i = 0; i < STANDARD_FREQS.length; i++) {
+        beforeErrSum += Math.abs(meas[i] - HARMAN_TARGET_DB[i]);
+        afterErrSum += Math.abs(AppState.predictedCurveDb[i] - HARMAN_TARGET_DB[i]);
+      }
+      const impPct = Math.max(18, Math.min(74, Math.round(((beforeErrSum - afterErrSum) / Math.max(1, beforeErrSum)) * 100)));
+      document.getElementById('report-score-pill').textContent = t('reportScore').replace('{pct}', impPct);
+    }
+
+    function drawFrequencyComparisonChart() {
+      const canvas = document.getElementById('freq-chart-canvas');
+      if (!canvas || !AppState.measuredCurveDb.length) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(10, rect.width * dpr);
+      canvas.height = Math.max(10, rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      const padL = 26, padR = 12, padT = 14, padB = 22;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = '#E5DFD5';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#8C867E';
+      ctx.font = '10px Inter, sans-serif';
+      [-8, 0, 8].forEach((db) => {
+        const y = padT + ((10 - db) / 20) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        ctx.fillText(db > 0 ? `+${db}` : `${db}`, 2, y + 3);
+      });
+
+      const minLog = Math.log10(40);
+      const maxLog = Math.log10(16000);
+      const getX = (hz) => padL + ((Math.log10(hz) - minLog) / (maxLog - minLog)) * plotW;
+      const getY = (db) => padT + ((10 - Math.max(-10, Math.min(10, db))) / 20) * plotH;
+
+      [63, 250, 1000, 4000, 16000].forEach((hz) => {
+        const x = getX(hz);
+        ctx.fillText(hz >= 1000 ? `${hz / 1000}k` : `${hz}`, x - 8, h - 5);
+      });
+
+      const plotLine = (dataArr, color, width, dashed = false) => {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        if (dashed) ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        dataArr.forEach((db, idx) => {
+          const x = getX(STANDARD_FREQS[idx]);
+          const y = getY(db);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      plotLine(AppState.measuredCurveDb, '#8C867E', 1.8, false);
+      plotLine(HARMAN_TARGET_DB, '#8C6239', 2.2, true);
+      plotLine(AppState.predictedCurveDb, '#2E7D5B', 2.6, false);
+    }
+
+    /**
+     * =========================================================================
+     * 6. 16-SECOND REFERENCE TEST AUDIO SYNTHESIZER (BASS + VOCAL + CYMBAL)
+     * =========================================================================
+     */
+    function scheduleReferenceCycle(ctx, masterGain, startTime) {
+      const bassNotes = [82.41, 110.0, 98.0, 73.42];
+      const vocalChords = [
+        [329.63, 415.30, 493.88],
+        [329.63, 440.00, 523.25],
+        [293.66, 392.00, 493.88],
+        [293.66, 369.99, 440.00]
+      ];
+
+      for (let bar = 0; bar < 4; bar++) {
+        const barStart = startTime + bar * 4.0;
+
+        [0, 1.5, 2.5].forEach((offset, beatIdx) => {
+          const t0 = barStart + offset;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          const freq = beatIdx === 2 ? bassNotes[bar] * 1.5 : bassNotes[bar];
+          osc.frequency.setValueAtTime(freq, t0);
+
+          gain.gain.setValueAtTime(0.001, t0);
+          gain.gain.exponentialRampToValueAtTime(0.28, t0 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 1.1);
+
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(t0);
+          osc.stop(t0 + 1.15);
+        });
+
+        vocalChords[bar].forEach((hz) => {
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(hz, barStart);
+
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(950, barStart);
+          filter.Q.setValueAtTime(1.2, barStart);
+
+          gain.gain.setValueAtTime(0.001, barStart);
+          gain.gain.linearRampToValueAtTime(0.09, barStart + 0.45);
+          gain.gain.setValueAtTime(0.08, barStart + 3.2);
+          gain.gain.exponentialRampToValueAtTime(0.001, barStart + 3.95);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(masterGain);
+          osc.start(barStart);
+          osc.stop(barStart + 4.0);
+        });
+
+        [0.5, 1.5, 2.5, 3.5].forEach((beatOff) => {
+          const tHit = barStart + beatOff;
+          const noiseBuf = createPinkNoiseBuffer(ctx, 0.25);
+          const src = ctx.createBufferSource();
+          src.buffer = noiseBuf;
+
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(6800, tHit);
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.001, tHit);
+          gain.gain.linearRampToValueAtTime(0.07, tHit + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0008, tHit + 0.22);
+
+          src.connect(hp);
+          hp.connect(gain);
+          gain.connect(masterGain);
+          src.start(tHit);
+          src.stop(tHit + 0.24);
+        });
+      }
+    }
+
+    async function startReferenceAudio() {
+      if (isRefPlaying) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        refCtx = new AudioCtx();
+        if (refCtx.state === 'suspended') await refCtx.resume();
+
+        refMasterGain = refCtx.createGain();
+        refMasterGain.gain.setValueAtTime(0.85, refCtx.currentTime);
+        refMasterGain.connect(refCtx.destination);
+
+        let refTimeBuf = null;
+        let smoothSpl = 68;
+        if (micGranted && navigator.mediaDevices?.getUserMedia) {
+          try {
+            refMicStream = await navigator.mediaDevices.getUserMedia({
+              audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+            });
+            const micSrc = refCtx.createMediaStreamSource(refMicStream);
+            refMicAnalyser = refCtx.createAnalyser();
+            refMicAnalyser.fftSize = 1024;
+            micSrc.connect(refMicAnalyser);
+            refTimeBuf = new Float32Array(refMicAnalyser.fftSize);
+            document.getElementById('ref-live-db-pill').classList.remove('hidden');
+          } catch (_) {
+            refMicStream = null;
+            refMicAnalyser = null;
+          }
+        }
+
+        isRefPlaying = true;
+        refStartTimestamp = performance.now();
+        document.getElementById('ref-icon-play').classList.add('hidden');
+        document.getElementById('ref-icon-pause').classList.remove('hidden');
+
+        const triggerLoop = () => {
+          if (!isRefPlaying || !refCtx) return;
+          scheduleReferenceCycle(refCtx, refMasterGain, refCtx.currentTime + 0.04);
+        };
+        triggerLoop();
+        refLoopInterval = setInterval(triggerLoop, 16000);
+
+        const updateUi = (now) => {
+          if (!isRefPlaying) return;
+          const elapsedSec = ((now - refStartTimestamp) / 1000) % 16;
+          const secInt = Math.floor(elapsedSec);
+          document.getElementById('ref-time-label').textContent = `0:${String(secInt).padStart(2, '0')} / 0:16`;
+          document.getElementById('ref-progress-fill').style.width = `${((elapsedSec / 16) * 100).toFixed(1)}%`;
+
+          if (refMicAnalyser && refTimeBuf) {
+            const inst = computeEstimatedSpl(refMicAnalyser, refTimeBuf);
+            smoothSpl = smoothSpl * 0.8 + inst * 0.2;
+            const r = Math.round(smoothSpl);
+            const pill = document.getElementById('ref-live-db-pill');
+            if (smoothSpl < 65) {
+              pill.className = 'px-2 py-0.5 rounded-full bg-bronzeSoft text-bronze text-[10px] font-bold tabular-nums shrink-0';
+              pill.textContent = t('refDbLow').replace('{db}', r);
+            } else if (smoothSpl <= 75) {
+              pill.className = 'px-2 py-0.5 rounded-full bg-sageSoft text-sage text-[10px] font-bold tabular-nums shrink-0';
+              pill.textContent = t('refDbGood').replace('{db}', r);
+            } else {
+              pill.className = 'px-2 py-0.5 rounded-full bg-coralSoft text-coral text-[10px] font-bold tabular-nums shrink-0';
+              pill.textContent = t('refDbHigh').replace('{db}', r);
+            }
+          }
+
+          refProgressRaf = requestAnimationFrame(updateUi);
+        };
+        refProgressRaf = requestAnimationFrame(updateUi);
+      } catch (_) {
+        stopReferenceAudio();
+        showToast(t('toastAudioErr'));
+      }
+    }
+
+    function stopReferenceAudio() {
+      isRefPlaying = false;
+      if (refLoopInterval) { clearInterval(refLoopInterval); refLoopInterval = null; }
+      if (refProgressRaf) { cancelAnimationFrame(refProgressRaf); refProgressRaf = null; }
+      if (refMicStream) { refMicStream.getTracks().forEach((tr) => tr.stop()); refMicStream = null; }
+      refMicAnalyser = null;
+      if (refCtx) { try { refCtx.close(); } catch (_) {} refCtx = null; refMasterGain = null; }
+
+      document.getElementById('ref-icon-play').classList.remove('hidden');
+      document.getElementById('ref-icon-pause').classList.add('hidden');
+      document.getElementById('ref-time-label').textContent = '0:00 / 0:16';
+      document.getElementById('ref-progress-fill').style.width = '0%';
+      document.getElementById('ref-live-db-pill').classList.add('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * 7. EVENT LISTENERS & INITIALIZATION
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      initLanguage();
+
+      document.getElementById('lang-select').addEventListener('change', (e) => {
+        AppState.lang = e.target.value;
+        localStorage.setItem('careq_lang', AppState.lang);
+        applyTranslations();
+      });
+
+      document.getElementById('btn-logo-home').addEventListener('click', () => goToStep(1));
+      document.getElementById('btn-open-theory').addEventListener('click', () => goToStep(0));
+
+      // Screen 0 Manual CTA
+      document.getElementById('btn-start-now').addEventListener('click', () => goToStep(1));
+
+      // Screen 1 Band Selection Cards
+      document.querySelectorAll('.band-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          AppState.bandCount = parseInt(card.dataset.bandPreset, 10);
+          goToStep(2);
+        });
+      });
+
+      document.getElementById('btn-toggle-more-bands').addEventListener('click', () => {
+        const panel = document.getElementById('more-bands-panel');
+        const arrow = document.getElementById('s1-more-arrow');
+        const isHidden = panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !isHidden);
+        arrow.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+      });
+
+      // Screen 2 Controls
+      document.getElementById('btn-back-to-s1').addEventListener('click', () => goToStep(1));
+
+      document.getElementById('tab-mode-default').addEventListener('click', () => {
+        if (isPrecheckingVol) stopVolumePrecheck();
+        AppState.measureMode = 'default';
+        document.getElementById('tab-mode-default').className = 'py-2 px-2.5 rounded-xl bg-bronze text-white font-extrabold text-xs shadow-sm transition-all text-center';
+        document.getElementById('tab-mode-fm').className = 'py-2 px-2.5 rounded-xl bg-transparent text-inkSecondary hover:text-inkPrimary font-bold text-xs transition-all text-center';
+        document.getElementById('s2-mode-desc').textContent = t('modeDescDefault');
+      });
+
+      document.getElementById('tab-mode-fm').addEventListener('click', () => {
+        if (isPrecheckingVol) stopVolumePrecheck();
+        AppState.measureMode = 'fm';
+        document.getElementById('tab-mode-fm').className = 'py-2 px-2.5 rounded-xl bg-bronze text-white font-extrabold text-xs shadow-sm transition-all text-center';
+        document.getElementById('tab-mode-default').className = 'py-2 px-2.5 rounded-xl bg-transparent text-inkSecondary hover:text-inkPrimary font-bold text-xs transition-all text-center';
+        document.getElementById('s2-mode-desc').textContent = t('modeDescFm');
+      });
+
+      document.getElementById('btn-vol-precheck').addEventListener('click', () => {
+        if (isPrecheckingVol) stopVolumePrecheck();
+        else startVolumePrecheck();
+      });
+
+      document.getElementById('btn-start-measure').addEventListener('click', startMeasurement);
+      document.getElementById('btn-demo-preview').addEventListener('click', runDemoSimulation);
+
+      // Screen 3 Controls
+      document.getElementById('btn-remeasure').addEventListener('click', () => goToStep(2));
+
+      document.querySelectorAll('.scale-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          AppState.maxScale = parseInt(pill.dataset.maxScale, 10);
+          localStorage.setItem('careq_max_scale', String(AppState.maxScale));
+          updateScalePillsUI();
+          recalculateScaledSteps();
+          renderEqFaders();
+          renderDiagnosisReport();
+          if (!document.getElementById('graph-panel').classList.contains('hidden')) {
+            drawFrequencyComparisonChart();
+          }
+        });
+      });
+
+      document.getElementById('btn-toggle-centering').addEventListener('click', () => {
+        AppState.centeringEnabled = !AppState.centeringEnabled;
+        updateCenteringUI();
+      });
+
+      document.getElementById('btn-ref-play').addEventListener('click', () => {
+        if (isRefPlaying) stopReferenceAudio();
+        else startReferenceAudio();
+      });
+
+      document.getElementById('btn-toggle-graph').addEventListener('click', () => {
+        const panel = document.getElementById('graph-panel');
+        const arrow = document.getElementById('graph-toggle-arrow');
+        const isHidden = panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !isHidden);
+        arrow.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+        if (isHidden) {
+          requestAnimationFrame(drawFrequencyComparisonChart);
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (AppState.step === 2 && !isMeasuring) drawIdleRta();
+        if (AppState.step === 3 && !document.getElementById('graph-panel').classList.contains('hidden')) {
+          drawFrequencyComparisonChart();
+        }
+      });
+
+      // Start on Screen 0 (Manual reading mode)
+      goToStep(0);
+    });
+  </script>
+</body>
+</html>
