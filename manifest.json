@@ -1,0 +1,17 @@
+{
+  "name": "CarEQ Fit",
+  "short_name": "CarEQ Fit",
+  "start_url": "/CarEQ-fit/",
+  "scope": "/CarEQ-fit/",
+  "display": "standalone",
+  "background_color": "#FAF8F5",
+  "theme_color": "#FAF8F5",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3202/3202926.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
