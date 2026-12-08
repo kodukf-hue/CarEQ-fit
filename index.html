@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko" dir="ltr">
 <head>
-<link rel="manifest" href="manifest.json" />
-<script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }</script>
-  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="application-name" content="CarEQ Fit" />
@@ -62,7 +59,6 @@
       overflow-x: hidden;
     }
 
-    /* Animated SVG stroke for Harman intro curve */
     @keyframes drawCurve {
       from { stroke-dashoffset: 460; }
       to { stroke-dashoffset: 0; }
@@ -73,7 +69,6 @@
       animation: drawCurve 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* Tactile fader detent ticks */
     .fader-track {
       background-image: repeating-linear-gradient(
         to bottom,
@@ -109,13 +104,11 @@
       </button>
 
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Revisit Principle Briefing Pill Button -->
         <button id="btn-open-theory" type="button"
           class="px-3 py-1.5 rounded-full bg-bronzeSoft hover:bg-bronze/15 border border-bronze/25 text-[11px] font-bold text-bronze transition-colors">
           원리 보기
         </button>
 
-        <!-- 8-Language Selector Dropdown -->
         <div class="relative">
           <label for="lang-select" class="sr-only">Language</label>
           <select id="lang-select"
@@ -159,7 +152,6 @@
           자동차 실내는 도로 주행 소음과 유리 반사 때문에 측정 그래프가 일직선이면 소리가 날카롭고 가볍게 들립니다. 전 세계 음향 표준인 하만 타겟은 저음에 단단한 무게감을 더하고 고역 반사를 부드럽게 정돈해 오래 들어도 편안하고 입체적인 사운드를 만듭니다.
         </p>
 
-        <!-- Animated Curve Comparison Graphic -->
         <div class="bg-atelierBg border border-atelierBorder rounded-2xl p-4 flex flex-col gap-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold">
             <span class="flex items-center gap-1.5 text-coral">
@@ -173,21 +165,17 @@
           </div>
 
           <svg viewBox="0 0 360 135" class="w-full h-32 overflow-visible" aria-label="Harman In-Car Target Curve Comparison">
-            <!-- Subtle Grid Lines -->
             <line x1="28" y1="25" x2="345" y2="25" stroke="#E5DFD5" stroke-width="1" />
             <line x1="28" y1="65" x2="345" y2="65" stroke="#E5DFD5" stroke-width="1" />
             <line x1="28" y1="105" x2="345" y2="105" stroke="#E5DFD5" stroke-width="1" />
 
-            <!-- Flat Red Dashed Reference Line -->
             <line x1="32" y1="65" x2="340" y2="65" stroke="#C84B31" stroke-width="2" stroke-dasharray="5 5" opacity="0.85" />
 
-            <!-- Harman Target Warm Bronze Curve -->
             <path id="intro-harman-path"
               d="M 32 36 C 75 36, 105 56, 155 64 C 210 70, 265 76, 340 94"
               fill="none" stroke="#8C6239" stroke-width="3.5" stroke-linecap="round"
               class="animate-draw-curve" />
 
-            <!-- Frequency Axis Labels -->
             <text x="32" y="124" fill="#8C867E" font-size="10" font-family="Inter, sans-serif">40Hz</text>
             <text x="145" y="124" fill="#8C867E" font-size="10" font-family="Inter, sans-serif">500Hz</text>
             <text x="245" y="124" fill="#8C867E" font-size="10" font-family="Inter, sans-serif">3kHz</text>
@@ -195,7 +183,6 @@
           </svg>
         </div>
 
-        <!-- 3 Key Pillars -->
         <div class="grid grid-cols-3 gap-2 pt-0.5">
           <div class="bg-atelierSoft border border-atelierBorder/80 rounded-2xl p-2.5 text-center">
             <div class="text-bronze text-xs font-extrabold">+4.5 dB</div>
@@ -211,7 +198,6 @@
           </div>
         </div>
 
-        <!-- Primary CTA Button inside Card Bottom -->
         <button id="btn-start-now" type="button"
           class="w-full mt-1 py-3.5 rounded-2xl bg-bronze hover:bg-bronzeHover text-white font-extrabold text-sm shadow-bronzeGlow active:scale-[0.99] transition-all">
           설정하러 가기 →
@@ -234,7 +220,6 @@
           </p>
         </div>
 
-        <!-- Primary 2 Cards: 3-Band (Most Common) & 2-Band -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <!-- 3-Band Preset Card -->
           <button type="button" data-band-preset="3"
@@ -250,7 +235,6 @@
               <span class="w-7 h-7 rounded-full bg-bronzeSoft text-bronze flex items-center justify-center text-sm font-bold group-hover:translate-x-0.5 transition-transform">→</span>
             </div>
 
-            <!-- Visual Mini Car Screen Slider Illustration (3 Bars) -->
             <div class="bg-atelierBg border border-atelierBorder rounded-2xl p-3 flex items-center justify-around">
               <div class="flex flex-col items-center gap-1.5">
                 <div class="w-2 h-11 rounded-full bg-atelierBorder relative flex justify-center">
@@ -287,7 +271,6 @@
               <span class="w-7 h-7 rounded-full bg-atelierSoft text-inkSecondary flex items-center justify-center text-sm font-bold group-hover:text-bronze transition-colors">→</span>
             </div>
 
-            <!-- Visual Mini Car Screen Slider Illustration (2 Bars) -->
             <div class="bg-atelierBg border border-atelierBorder rounded-2xl p-3 flex items-center justify-evenly">
               <div class="flex flex-col items-center gap-1.5">
                 <div class="w-2 h-11 rounded-full bg-atelierBorder relative flex justify-center">
@@ -314,7 +297,6 @@
           </button>
 
           <div id="more-bands-panel" class="hidden px-4 pb-4 pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-atelierBorder">
-            <!-- 5-Band Card -->
             <button type="button" data-band-preset="5"
               class="band-card text-start bg-atelierBg hover:bg-bronzeSoft/40 border border-atelierBorder hover:border-bronze rounded-2xl p-3.5 transition-all active:scale-[0.98] flex flex-col gap-3">
               <div class="flex items-center justify-between">
@@ -333,7 +315,6 @@
               </div>
             </button>
 
-            <!-- 7-Band Card -->
             <button type="button" data-band-preset="7"
               class="band-card text-start bg-atelierBg hover:bg-bronzeSoft/40 border border-atelierBorder hover:border-bronze rounded-2xl p-3.5 transition-all active:scale-[0.98] flex flex-col gap-3">
               <div class="flex items-center justify-between">
@@ -357,7 +338,6 @@
         </div>
       </div>
 
-      <!-- Subtle Reassurance Footer Note -->
       <div class="bg-atelierCard border border-atelierBorder rounded-2xl p-3.5 flex items-center gap-3 shadow-sm">
         <span class="w-8 h-8 rounded-xl bg-sageSoft text-sage flex items-center justify-center text-sm font-bold shrink-0">✓</span>
         <p id="s1-footer-note" class="text-[11.5px] text-inkSecondary leading-snug">
@@ -371,7 +351,6 @@
     <!-- ===================================================================== -->
     <main id="screen-2" class="screen-panel hidden flex-1 flex flex-col justify-between py-4 gap-3.5">
       <div class="flex flex-col gap-3">
-        <!-- Back & Selected Preset Pill -->
         <div class="flex items-center justify-between">
           <button id="btn-back-to-s1" type="button"
             class="px-3 py-1.5 rounded-xl bg-atelierCard hover:bg-atelierSoft border border-atelierBorder text-xs font-semibold text-inkPrimary transition-colors">
@@ -382,7 +361,6 @@
           </span>
         </div>
 
-        <!-- Pause Music Reminder Banner -->
         <div class="px-3.5 py-2.5 rounded-2xl bg-bronzeSoft border border-bronze/25 flex items-center gap-2.5">
           <span class="w-6 h-6 rounded-full bg-bronze/15 text-bronze flex items-center justify-center shrink-0 text-xs font-bold">❚❚</span>
           <p id="s2-pause-reminder" class="text-[11.5px] text-inkPrimary leading-snug">
@@ -390,19 +368,19 @@
           </p>
         </div>
 
-        <!-- 2-Tab Mode Selector: Standard (Wired/CarPlay) vs FM Radio (Bluetooth) -->
+        <!-- 2-Tab Mode Selector -->
         <div class="bg-atelierSoft border border-atelierBorder rounded-2xl p-1.5 grid grid-cols-2 gap-1.5">
           <button id="tab-mode-default" type="button"
             class="py-2 px-2.5 rounded-xl bg-bronze text-white font-extrabold text-xs shadow-sm transition-all text-center">
-            기본 (유선 추천)
+            기본 (블루투스 · 유선)
           </button>
           <button id="tab-mode-fm" type="button"
             class="py-2 px-2.5 rounded-xl bg-transparent text-inkSecondary hover:text-inkPrimary font-bold text-xs transition-all text-center">
-            FM 라디오 (블루투스용)
+            FM 라디오 (대체 측정)
           </button>
         </div>
         <p id="s2-mode-desc" class="text-[11px] text-inkSecondary px-1 leading-snug">
-          폰과 차량이 케이블(안드로이드 오토·카플레이·AUX)로 연결된 상태에 적합합니다. 앱이 직접 테스트음을 재생합니다.
+          블루투스·카플레이·USB 연결 상태에서 스마트폰 내장 마이크로 측정합니다. 앱이 직접 테스트음을 재생합니다.
         </p>
 
         <!-- Real-Time Microphone dB Volume Level Meter -->
@@ -419,7 +397,6 @@
             </button>
           </div>
 
-          <!-- Horizontal Level Bar with Highlighted 65-75dB Target Zone -->
           <div class="relative w-full h-3.5 rounded-full bg-atelierSoft border border-atelierBorder overflow-hidden">
             <div class="absolute top-0 bottom-0 left-[40%] w-[20%] bg-sage/20 border-x border-sage/70 pointer-events-none z-10"></div>
             <div id="vol-level-fill" class="h-full w-0 rounded-full bg-inkMuted transition-all duration-100"></div>
@@ -431,11 +408,10 @@
           </div>
         </section>
 
-        <!-- Figure-8 (∞) Spatial Measurement Stage + Circular Countdown + Live RTA -->
+        <!-- Figure-8 (∞) Spatial Measurement Stage -->
         <section class="bg-atelierCard border border-atelierBorder rounded-3xl p-4 shadow-atelier flex flex-col items-center gap-3">
           <div class="w-full flex items-center justify-between gap-2">
             <span id="s2-fig8-title" class="text-xs font-bold text-inkPrimary">얼굴 앞 25~30cm에서 8자(∞)로 천천히 흔들기</span>
-            <!-- Circular Countdown Ring -->
             <div class="relative w-11 h-11 flex items-center justify-center shrink-0">
               <svg class="w-11 h-11 -rotate-90" viewBox="0 0 48 48">
                 <circle cx="24" cy="24" r="20" fill="none" stroke="#EAE4DA" stroke-width="3.5" />
@@ -446,7 +422,6 @@
             </div>
           </div>
 
-          <!-- Animated Figure-8 Path SVG -->
           <div class="w-full bg-atelierBg border border-atelierBorder rounded-2xl py-2.5 px-3 flex flex-col items-center gap-2">
             <svg viewBox="0 0 260 88" class="w-full max-w-[240px] h-20 overflow-visible" aria-label="Figure-8 Motion Guide">
               <path d="M 130 44 C 95 10, 35 10, 35 44 C 35 78, 95 78, 130 44 C 165 10, 225 10, 225 44 C 225 78, 165 78, 130 44 Z"
@@ -461,14 +436,12 @@
             </p>
           </div>
 
-          <!-- Live RTA Visualizer Canvas -->
           <div class="w-full h-16 rounded-2xl bg-atelierBg border border-atelierBorder overflow-hidden p-1.5">
             <canvas id="rta-canvas" class="w-full h-full block"></canvas>
           </div>
         </section>
       </div>
 
-      <!-- Action Buttons: Start 10s Measurement + Demo Data Preview -->
       <div class="flex flex-col gap-2">
         <button id="btn-start-measure" type="button"
           class="w-full py-3.5 rounded-2xl bg-bronze hover:bg-bronzeHover text-white font-extrabold text-sm shadow-bronzeGlow active:scale-[0.99] transition-all">
@@ -485,7 +458,6 @@
     <!-- SCREEN 3: RESULT EQ, SCALE CONVERTER, CENTERING, REF AUDIO & REPORT   -->
     <!-- ===================================================================== -->
     <main id="screen-3" class="screen-panel hidden flex-1 flex flex-col gap-4 py-4">
-      <!-- Top Bar: Remeasure + Source Badge -->
       <div class="flex items-center justify-between gap-2">
         <button id="btn-remeasure" type="button"
           class="px-3 py-1.5 rounded-xl bg-atelierCard hover:bg-atelierSoft border border-atelierBorder text-xs font-semibold text-inkPrimary transition-colors">
@@ -502,12 +474,12 @@
         <div class="flex-1 min-w-0">
           <h3 id="bt-warn-title" class="text-xs font-extrabold text-coral">블루투스 통화 모드(HFP) 음질 제한 감지</h3>
           <p id="bt-warn-desc" class="text-[11px] text-inkPrimary mt-1 leading-relaxed">
-            3.5kHz 이상 고음이 차단되어 측정되었습니다. 블루투스 연결 시에는 상단에서 <strong>‘FM 라디오 (블루투스용)’</strong> 모드를 선택하고 빈 주파수 잡음으로 측정하면 훨씬 정확합니다.
+            차량 시스템이 블루투스 통화 모드로 전환되어 3.5kHz 이상 고음이 차단되었습니다. 상단에서 <strong>‘FM 라디오 (대체 측정)’</strong> 모드를 선택하고 빈 주파수 잡음으로 측정하면 고음까지 정확히 맞출 수 있습니다.
           </p>
         </div>
       </div>
 
-      <!-- Recommended EQ Faders Card + Max Scale Converter -->
+      <!-- Recommended EQ Faders Card -->
       <section class="bg-atelierCard border border-atelierBorder rounded-3xl p-4 sm:p-5 shadow-atelier flex flex-col gap-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -515,7 +487,6 @@
             <h2 id="s3-eq-title" class="text-base sm:text-lg font-extrabold text-inkPrimary">내 차 추천 EQ 설정값</h2>
           </div>
 
-          <!-- Max Scale Selector Pills (±10, ±9, ±6, ±5) -->
           <div class="flex items-center gap-1 bg-atelierSoft border border-atelierBorder p-1 rounded-xl" role="group" aria-label="Max EQ Scale">
             <span id="s3-scale-label" class="text-[10px] font-semibold text-inkSecondary px-1.5">최대 눈금</span>
             <button type="button" data-max-scale="10" class="scale-pill px-2 py-1 rounded-lg text-[11px] font-extrabold bg-bronze text-white transition-colors">±10</button>
@@ -529,10 +500,7 @@
           차량 오디오 설정 화면에서 각 항목을 아래 숫자만큼 조절해 주세요.
         </p>
 
-        <!-- Dynamic Tactile Fader Grid -->
-        <div id="eq-faders-grid" class="grid grid-cols-3 gap-2.5">
-          <!-- Populated dynamically by JS -->
-        </div>
+        <div id="eq-faders-grid" class="grid grid-cols-3 gap-2.5"></div>
 
         <!-- 1-Person Driver Centering Tip Toggle -->
         <div class="bg-atelierBg border border-atelierBorder rounded-2xl p-3.5 flex flex-col gap-2">
@@ -550,9 +518,7 @@
             </button>
           </div>
 
-          <div id="centering-detail-box" class="hidden pt-2 border-t border-atelierBorder text-xs text-inkPrimary leading-relaxed">
-            <!-- Dynamically updated -->
-          </div>
+          <div id="centering-detail-box" class="hidden pt-2 border-t border-atelierBorder text-xs text-inkPrimary leading-relaxed"></div>
         </div>
       </section>
 
@@ -584,12 +550,10 @@
           <span id="ref-time-label" class="text-[11px] font-bold text-inkSecondary tabular-nums shrink-0">0:00 / 0:16</span>
         </div>
 
-        <!-- Progress Bar -->
         <div class="w-full h-1.5 rounded-full bg-atelierSoft overflow-hidden">
           <div id="ref-progress-fill" class="h-full w-0 rounded-full bg-bronze transition-all duration-100"></div>
         </div>
 
-        <!-- Optimal Volume Reminder -->
         <p id="ref-vol-guide" class="text-[11px] text-inkPrimary leading-relaxed bg-atelierBg px-3 py-2.5 rounded-2xl border border-atelierBorder">
           측정할 때 맞춘 볼륨 그대로(대화 시 목소리를 살짝 높여야 하는 크기) 들어보세요. 볼륨이 너무 작으면 저음 정돈과 보컬 선명도 차이가 잘 드러나지 않습니다. 재생 중 차량 EQ의 <strong>기본값(0)</strong>과 <strong>추천값</strong>을 번갈아 눌러 비교해 보세요.
         </p>
@@ -605,28 +569,23 @@
           <span id="report-score-pill" class="px-2.5 py-1 rounded-full bg-sageSoft text-sage text-[11px] font-bold">밸런스 개선 +38%</span>
         </div>
 
-        <!-- 1. What was the issue? -->
         <div class="bg-atelierBg border border-atelierBorder rounded-2xl p-3.5 flex flex-col gap-1.5">
           <span id="report-sec1-label" class="text-[11px] font-extrabold text-coral">1. 무엇이 문제였나요? (실측 분석)</span>
           <p id="report-issue-text" class="text-xs text-inkPrimary leading-relaxed"></p>
         </div>
 
-        <!-- 2. Expected Improvements -->
         <div class="bg-atelierBg border border-atelierBorder rounded-2xl p-3.5 flex flex-col gap-2">
           <span id="report-sec2-label" class="text-[11px] font-extrabold text-sage">2. 설정 적용 후 이렇게 달라집니다</span>
-          <ul id="report-benefits-list" class="flex flex-col gap-1.5 text-xs text-inkPrimary leading-relaxed">
-            <!-- Populated dynamically -->
-          </ul>
+          <ul id="report-benefits-list" class="flex flex-col gap-1.5 text-xs text-inkPrimary leading-relaxed"></ul>
         </div>
 
-        <!-- 3. Listening Comparison Guide -->
         <div class="bg-bronzeSoft/70 border border-bronze/20 rounded-2xl p-3.5 flex flex-col gap-1">
           <span id="report-sec3-label" class="text-[11px] font-extrabold text-bronze">3. 청감 테스트 가이드</span>
           <p id="report-listen-text" class="text-xs text-inkPrimary leading-relaxed"></p>
         </div>
       </section>
 
-      <!-- Collapsible Frequency Response Graph (40Hz - 16kHz Log Scale) -->
+      <!-- Collapsible Frequency Response Graph -->
       <section class="bg-atelierCard border border-atelierBorder rounded-3xl overflow-hidden shadow-atelier">
         <button id="btn-toggle-graph" type="button" aria-expanded="false"
           class="w-full px-4 py-3.5 flex items-center justify-between text-xs font-extrabold text-inkPrimary hover:bg-atelierSoft/60 transition-colors">
@@ -700,10 +659,10 @@
         btnBackS1: '← 밴드 다시 선택',
         s2SelectedBadge: '{n}밴드 EQ 선택됨',
         s2PauseReminder: '측정 전 <strong>기존 음악·라디오를 멈추고</strong>, 차량 EQ는 모두 <strong>0(기본)</strong>으로 두세요.',
-        tabDefault: '기본 (유선 추천)',
-        tabFm: 'FM 라디오 (블루투스용)',
-        modeDescDefault: '폰과 차량이 케이블(안드로이드 오토·카플레이·AUX)로 연결된 상태에 적합합니다. 앱이 직접 테스트음을 재생합니다.',
-        modeDescFm: '블루투스 연결 시 통화 모드 음질 저하를 피하기 위해, 차량 라디오를 빈 주파수(지지직 소리)에 맞추고 측정합니다.',
+        tabDefault: '기본 (블루투스 · 유선)',
+        tabFm: 'FM 라디오 (대체 측정)',
+        modeDescDefault: '블루투스·카플레이·USB 연결 상태에서 스마트폰 내장 마이크로 측정합니다. 앱이 직접 테스트음을 재생합니다.',
+        modeDescFm: '일부 차량에서 블루투스 통화 모드로 강제 전환될 경우, 차량 라디오를 빈 주파수(지지직 소리)에 맞추고 측정하세요.',
         volMeterTitle: '실시간 볼륨 가이드',
         volPrecheckStart: '볼륨 미리 맞추기',
         volPrecheckStop: '볼륨 확인 중지',
@@ -722,7 +681,7 @@
         s3BadgeLive: '실측 분석 완료',
         s3BadgeDemo: '데모 시뮬레이션 결과',
         btWarnTitle: '블루투스 통화 모드(HFP) 음질 제한 감지',
-        btWarnDesc: '3.5kHz 이상 고음이 차단되어 측정되었습니다. 블루투스 연결 시에는 상단에서 <strong>‘FM 라디오 (블루투스용)’</strong> 모드를 선택하고 빈 주파수 잡음으로 측정하면 훨씬 정확합니다.',
+        btWarnDesc: '차량 시스템이 블루투스 통화 모드로 전환되어 3.5kHz 이상 고음이 차단되었습니다. 상단에서 <strong>‘FM 라디오 (대체 측정)’</strong> 모드를 선택하고 빈 주파수 잡음으로 측정하면 고음까지 정확히 맞출 수 있습니다.',
         s3EqTag: 'HARMAN TARGET OPTIMIZED',
         s3EqTitle: '내 차 추천 EQ 설정값',
         s3ScaleLabel: '최대 눈금',
@@ -802,10 +761,10 @@
         btnBackS1: '← Change Bands',
         s2SelectedBadge: '{n}-Band EQ Selected',
         s2PauseReminder: '<strong>Pause any playing music or radio</strong> first, and reset your car EQ sliders to <strong>0</strong>.',
-        tabDefault: 'Standard (Wired · CarPlay)',
-        tabFm: 'FM Radio (For Bluetooth)',
-        modeDescDefault: 'Best when connected via USB cable, CarPlay, Android Auto, or AUX. The app plays a calibrated pink noise test signal.',
-        modeDescFm: 'Avoids Bluetooth call-mode bandwidth limits. Tune your car FM radio to empty static noise before starting.',
+        tabDefault: 'Standard (Bluetooth · Wired)',
+        tabFm: 'FM Radio (Fallback Mode)',
+        modeDescDefault: 'Works over Bluetooth, CarPlay, Android Auto, or AUX using your phone’s built-in mic and calibrated pink noise.',
+        modeDescFm: 'If your car forces Bluetooth call mode during capture, tune your car FM radio to empty static noise and measure.',
         volMeterTitle: 'Live Volume Level Guide',
         volPrecheckStart: 'Check Volume First',
         volPrecheckStop: 'Stop Check',
@@ -824,7 +783,7 @@
         s3BadgeLive: 'Live Measurement Complete',
         s3BadgeDemo: 'Demo Simulation Result',
         btWarnTitle: 'Bluetooth Call Mode (HFP) Narrowband Detected',
-        btWarnDesc: 'Frequencies above 3.5kHz were rolled off during capture. If using Bluetooth, switch to <strong>FM Radio Mode</strong> and tune to empty static for accurate treble calibration.',
+        btWarnDesc: 'Frequencies above 3.5kHz were rolled off by your car’s hands-free profile. Switch to <strong>FM Radio Mode</strong> and tune to empty static for accurate treble calibration.',
         s3EqTag: 'HARMAN TARGET OPTIMIZED',
         s3EqTitle: 'Recommended Car EQ Settings',
         s3ScaleLabel: 'Max Scale',
@@ -904,10 +863,10 @@
         btnBackS1: '← Cambiar bandas',
         s2SelectedBadge: 'EQ de {n} Bandas',
         s2PauseReminder: '<strong>Pausa la música o radio</strong> primero y deja el EQ del auto en <strong>0</strong>.',
-        tabDefault: 'Estándar (Cable · CarPlay)',
-        tabFm: 'Radio FM (Para Bluetooth)',
-        modeDescDefault: 'Ideal conectado por cable USB, CarPlay, Android Auto o AUX. La app reproduce ruido rosa calibrado.',
-        modeDescFm: 'Evita la pérdida de calidad Bluetooth. Sintoniza la radio FM en estática vacía antes de medir.',
+        tabDefault: 'Estándar (Bluetooth · Cable)',
+        tabFm: 'Radio FM (Modo Alternativo)',
+        modeDescDefault: 'Funciona por Bluetooth, CarPlay, Android Auto o AUX usando el micrófono interno del teléfono.',
+        modeDescFm: 'Si el auto fuerza el modo llamada Bluetooth, sintoniza la radio FM en estática vacía antes de medir.',
         volMeterTitle: 'Guía de Volumen en Vivo',
         volPrecheckStart: 'Ajustar Volumen',
         volPrecheckStop: 'Detener Prueba',
@@ -926,7 +885,7 @@
         s3BadgeLive: 'Análisis Completado',
         s3BadgeDemo: 'Resultado Simulado (Demo)',
         btWarnTitle: 'Límite de Banda Bluetooth (HFP) Detectado',
-        btWarnDesc: 'Se detectó corte sobre 3.5kHz. Con Bluetooth, usa el modo <strong>Radio FM</strong> en una frecuencia vacía para calibrar agudos con precisión.',
+        btWarnDesc: 'Se detectó corte sobre 3.5kHz. Usa el modo <strong>Radio FM</strong> en una frecuencia vacía para calibrar agudos con precisión.',
         s3EqTag: 'OPTIMIZADO HARMAN TARGET',
         s3EqTitle: 'Ajustes EQ Recomendados',
         s3ScaleLabel: 'Escala Máx',
@@ -1006,10 +965,10 @@
         btnBackS1: '← バンド選択に戻る',
         s2SelectedBadge: '{n}バンド EQ 選択中',
         s2PauseReminder: '測定前に<strong>音楽やラジオを一時停止</strong>し、車のEQはすべて<strong>0</strong>に戻してください。',
-        tabDefault: '標準（有線 · CarPlay）',
-        tabFm: 'FMラジオ（Bluetooth用）',
-        modeDescDefault: 'USB接続・CarPlay・Android Auto・AUX接続に最適です。アプリからピンクノイズを再生します。',
-        modeDescFm: 'Bluetooth通話モードの音質制限を避けるため、車のFMラジオを放送のない空き周波数（砂嵐音）に合わせて測定します。',
+        tabDefault: '標準（Bluetooth · 有線）',
+        tabFm: 'FMラジオ（代替測定）',
+        modeDescDefault: 'Bluetooth・CarPlay・USB接続のままスマホ内蔵マイクで測定します。アプリからテスト音を再生します。',
+        modeDescFm: '一部車種でBluetooth通話モードに切り替わる場合は、FMラジオを空き周波数（砂嵐音）に合わせて測定してください。',
         volMeterTitle: 'リアルタイム音量ガイド',
         volPrecheckStart: '音量を事前チェック',
         volPrecheckStop: 'チェック停止',
@@ -1028,7 +987,7 @@
         s3BadgeLive: '実測分析完了',
         s3BadgeDemo: 'デモシミュレーション結果',
         btWarnTitle: 'Bluetooth通話モード(HFP)の帯域制限を検知',
-        btWarnDesc: '3.5kHz以上の高域がカットされています。Bluetooth接続時は上部の<strong>「FMラジオ（Bluetooth用）」</strong>モードで空き周波数のノイズを使って測定してください。',
+        btWarnDesc: '3.5kHz以上の高域がカットされています。上部の<strong>「FMラジオ（代替測定）」</strong>モードで空き周波数のノイズを使って測定してください。',
         s3EqTag: 'HARMAN TARGET OPTIMIZED',
         s3EqTitle: 'おすすめEQ設定値',
         s3ScaleLabel: '最大目盛',
@@ -1108,10 +1067,10 @@
         btnBackS1: '← Bänder ändern',
         s2SelectedBadge: '{n}-Band EQ gewählt',
         s2PauseReminder: '<strong>Musik oder Radio pausieren</strong> und alle EQ-Regler im Auto auf <strong>0</strong> stellen.',
-        tabDefault: 'Standard (Kabel · CarPlay)',
-        tabFm: 'UKW-Radio (Für Bluetooth)',
-        modeDescDefault: 'Ideal per USB, CarPlay, Android Auto oder AUX. Die App spielt kalibriertes Rosa Rauschen ab.',
-        modeDescFm: 'Vermeidet Bluetooth-Sprachmodus-Verluste. Stellen Sie das UKW-Radio auf leeres Rauschen ein.',
+        tabDefault: 'Standard (Bluetooth · Kabel)',
+        tabFm: 'UKW-Radio (Alternativ)',
+        modeDescDefault: 'Funktioniert per Bluetooth, CarPlay, Android Auto oder AUX über das integrierte Smartphone-Mikrofon.',
+        modeDescFm: 'Falls Ihr Auto in den Bluetooth-Sprachmodus wechselt, stellen Sie das UKW-Radio auf leeres Rauschen ein.',
         volMeterTitle: 'Live-Lautstärke-Anzeige',
         volPrecheckStart: 'Lautstärke prüfen',
         volPrecheckStop: 'Prüfung stoppen',
@@ -1130,7 +1089,7 @@
         s3BadgeLive: 'Messung abgeschlossen',
         s3BadgeDemo: 'Demo-Simulation',
         btWarnTitle: 'Bluetooth-Freisprechmodus (HFP) erkannt',
-        btWarnDesc: 'Höhen über 3,5 kHz wurden abgeschnitten. Nutzen Sie bei Bluetooth den <strong>UKW-Radio-Modus</strong> auf einer freien Frequenz.',
+        btWarnDesc: 'Höhen über 3,5 kHz wurden abgeschnitten. Nutzen Sie den <strong>UKW-Radio-Modus</strong> auf einer freien Frequenz.',
         s3EqTag: 'HARMAN TARGET OPTIMIERT',
         s3EqTitle: 'Empfohlene EQ-Einstellungen',
         s3ScaleLabel: 'Max-Skala',
@@ -1210,10 +1169,10 @@
         btnBackS1: '← Changer de bandes',
         s2SelectedBadge: 'EQ {n} Bandes sélectionné',
         s2PauseReminder: '<strong>Mettez en pause musique ou radio</strong> et remettez tous les réglages EQ à <strong>0</strong>.',
-        tabDefault: 'Standard (Câble · CarPlay)',
-        tabFm: 'Radio FM (Pour Bluetooth)',
-        modeDescDefault: 'Idéal en USB, CarPlay, Android Auto ou AUX. L’application diffuse un bruit rose calibré.',
-        modeDescFm: 'Évite la compression Bluetooth. Réglez la radio FM sur une fréquence vide (souffle) avant de mesurer.',
+        tabDefault: 'Standard (Bluetooth · Câble)',
+        tabFm: 'Radio FM (Alternatif)',
+        modeDescDefault: 'Fonctionne en Bluetooth, CarPlay, Android Auto ou AUX via le micro intégré du téléphone.',
+        modeDescFm: 'Si la voiture bascule en mode appel Bluetooth, réglez la radio FM sur une fréquence vide avant de mesurer.',
         volMeterTitle: 'Guide de Volume en Direct',
         volPrecheckStart: 'Tester le Volume',
         volPrecheckStop: 'Arrêter le Test',
@@ -1232,7 +1191,7 @@
         s3BadgeLive: 'Analyse Terminée',
         s3BadgeDemo: 'Simulation Démo',
         btWarnTitle: 'Mode Appel Bluetooth (HFP) Détecté',
-        btWarnDesc: 'Les aigus au-dessus de 3,5 kHz sont coupés. En Bluetooth, utilisez le mode <strong>Radio FM</strong> sur une fréquence vide.',
+        btWarnDesc: 'Les aigus au-dessus de 3,5 kHz sont coupés. Utilisez le mode <strong>Radio FM</strong> sur une fréquence vide.',
         s3EqTag: 'OPTIMISÉ HARMAN TARGET',
         s3EqTitle: 'Réglages EQ Recommandés',
         s3ScaleLabel: 'Échelle Max',
@@ -1312,10 +1271,10 @@
         btnBackS1: '← Trocar bandas',
         s2SelectedBadge: 'EQ de {n} Bandas',
         s2PauseReminder: '<strong>Pause músicas ou rádio</strong> antes e deixe o EQ do carro em <strong>0</strong>.',
-        tabDefault: 'Padrão (Cabo · CarPlay)',
-        tabFm: 'Rádio FM (Para Bluetooth)',
-        modeDescDefault: 'Ideal via cabo USB, CarPlay, Android Auto ou AUX. O app reproduz ruído rosa calibrado.',
-        modeDescFm: 'Evita perda de qualidade do Bluetooth. Sintonize o rádio FM em chiado vazio antes de medir.',
+        tabDefault: 'Padrão (Bluetooth · Cabo)',
+        tabFm: 'Rádio FM (Alternativo)',
+        modeDescDefault: 'Funciona via Bluetooth, CarPlay, Android Auto ou AUX usando o microfone interno do celular.',
+        modeDescFm: 'Se o carro entrar em modo chamada Bluetooth, sintonize o rádio FM em chiado vazio antes de medir.',
         volMeterTitle: 'Guia de Volume em Tempo Real',
         volPrecheckStart: 'Testar Volume',
         volPrecheckStop: 'Parar Teste',
@@ -1334,7 +1293,7 @@
         s3BadgeLive: 'Análise Concluída',
         s3BadgeDemo: 'Simulação Demo',
         btWarnTitle: 'Modo Chamada Bluetooth (HFP) Detectado',
-        btWarnDesc: 'Agudos acima de 3,5 kHz foram cortados. No Bluetooth, use o modo <strong>Rádio FM</strong> em frequência vazia.',
+        btWarnDesc: 'Agudos acima de 3,5 kHz foram cortados. Use o modo <strong>Rádio FM</strong> em frequência vazia.',
         s3EqTag: 'OTIMIZADO HARMAN TARGET',
         s3EqTitle: 'Configuração EQ Recomendada',
         s3ScaleLabel: 'Escala Máx',
@@ -1414,10 +1373,10 @@
         btnBackS1: 'تغيير النطاقات →',
         s2SelectedBadge: 'تم اختيار {n} نطاقات',
         s2PauseReminder: '<strong>أوقف الموسيقى أو الراديو مؤقتاً</strong> أولاً، وأعد جميع إعدادات EQ في السيارة إلى <strong>0</strong>.',
-        tabDefault: 'قياسي (سلكي · CarPlay)',
-        tabFm: 'راديو FM (للبلوتوث)',
-        modeDescDefault: 'مثالي عند التوصيل بكابل USB أو CarPlay أو Android Auto أو AUX. يُصدر التطبيق ضوضاء وردية معايرة.',
-        modeDescFm: 'لتجنب ضعف جودة مكالمات البلوتوث، اضبط راديو FM على تردد فارغ (تشويش) قبل بدء القياس.',
+        tabDefault: 'قياسي (بلوتوث · سلكي)',
+        tabFm: 'راديو FM (بديل)',
+        modeDescDefault: 'يعمل عبر البلوتوث أو CarPlay أو USB باستخدام ميكروفون الهاتف الداخلي.',
+        modeDescFm: 'إذا تحولت السيارة لوضع مكالمات البلوتوث، اضبط راديو FM على تردد فارغ قبل القياس.',
         volMeterTitle: 'مقياس مستوى الصوت المباشر',
         volPrecheckStart: 'فحص مستوى الصوت',
         volPrecheckStop: 'إيقاف الفحص',
@@ -1436,7 +1395,7 @@
         s3BadgeLive: 'اكتمل التحليل الفعلي',
         s3BadgeDemo: 'نتيجة محاكاة تجريبية',
         btWarnTitle: 'تم اكتشاف تقييد نطاق البلوتوث (HFP)',
-        btWarnDesc: 'تم قطع الترددات فوق 3.5kHz أثناء القياس. عند استخدام البلوتوث، اختر وضع <strong>راديو FM</strong> على تردد فارغ لدقة أعلى.',
+        btWarnDesc: 'تم قطع الترددات فوق 3.5kHz. اختر وضع <strong>راديو FM</strong> على تردد فارغ لدقة أعلى.',
         s3EqTag: 'HARMAN TARGET OPTIMIZED',
         s3EqTitle: 'إعدادات EQ الموصى بها لسيارتك',
         s3ScaleLabel: 'أقصى تدريج',
@@ -1512,7 +1471,6 @@
       predictedCurveDb: []
     };
 
-    // Runtime Audio & Animation Handles
     let fig8Raf = null;
     let isPrecheckingVol = false;
     let volCtx = null;
@@ -1569,12 +1527,10 @@
       document.documentElement.dir = dict.dir;
       document.title = t('docTitle');
 
-      // Brand Header
       document.getElementById('hdr-brand-name').textContent = t('appTitle');
       document.getElementById('hdr-subtitle').textContent = t('hdrSubtitle');
       document.getElementById('btn-open-theory').textContent = t('btnTheory');
 
-      // Screen 0
       document.getElementById('intro-badge').textContent = t('introBadge');
       document.getElementById('intro-title').textContent = t('introTitle');
       document.getElementById('intro-desc').textContent = t('introDesc');
@@ -1585,7 +1541,6 @@
       document.getElementById('intro-pillar-3').textContent = t('introPillar3');
       document.getElementById('btn-start-now').textContent = t('btnStartNow');
 
-      // Screen 1
       document.getElementById('s1-step-tag').textContent = t('s1StepTag');
       document.getElementById('s1-title').textContent = t('s1Title');
       document.getElementById('s1-subtitle').textContent = t('s1Subtitle');
@@ -1602,7 +1557,6 @@
       document.getElementById('s1-b7-desc').textContent = t('s1B7Desc');
       document.getElementById('s1-footer-note').textContent = t('s1FooterNote');
 
-      // Screen 2
       document.getElementById('btn-back-to-s1').textContent = t('btnBackS1');
       document.getElementById('s2-selected-badge').textContent = t('s2SelectedBadge').replace('{n}', AppState.bandCount);
       document.getElementById('s2-pause-reminder').innerHTML = t('s2PauseReminder');
@@ -1620,7 +1574,6 @@
       document.getElementById('btn-start-measure').textContent = isMeasuring ? t('btnMeasuring') : t('btnStartMeasure');
       document.getElementById('btn-demo-preview').textContent = t('btnDemoPreview');
 
-      // Screen 3
       document.getElementById('btn-remeasure').textContent = t('btnRemeasure');
       document.getElementById('s3-source-badge').textContent = AppState.isDemoResult ? t('s3BadgeDemo') : t('s3BadgeLive');
       document.getElementById('bt-warn-title').textContent = t('btWarnTitle');
@@ -1671,7 +1624,7 @@
 
     /**
      * =========================================================================
-     * 3. SCREEN NAVIGATION (MANUAL ADVANCE FROM SCREEN 0)
+     * 3. SCREEN NAVIGATION
      * =========================================================================
      */
     function goToStep(stepNum) {
@@ -1712,9 +1665,49 @@
 
     /**
      * =========================================================================
-     * 4. WEB AUDIO ENGINE: PINK NOISE, SPL VOLUME METER & 10-SEC MMM CAPTURE
+     * 4. BUILT-IN PHONE MIC ACQUISITION & WEB AUDIO SPL/RTA ENGINE
      * =========================================================================
      */
+    async function acquirePhoneMicStream() {
+      const baseConstraints = {
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false,
+        channelCount: 1
+      };
+
+      const initialStream = await navigator.mediaDevices.getUserMedia({ audio: baseConstraints });
+      if (!navigator.mediaDevices.enumerateDevices) {
+        return initialStream;
+      }
+
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const audioInputs = devices.filter((d) => d.kind === 'audioinput');
+        const builtInMic = audioInputs.find((d) => {
+          const lbl = (d.label || '').toLowerCase();
+          return lbl && !lbl.includes('bluetooth') && !lbl.includes('headset') && !lbl.includes('hands-free') && !lbl.includes('sco');
+        });
+
+        const currentTrack = initialStream.getAudioTracks()[0];
+        const currentDeviceId = currentTrack?.getSettings?.().deviceId;
+
+        if (builtInMic && builtInMic.deviceId && builtInMic.deviceId !== currentDeviceId) {
+          initialStream.getTracks().forEach((tr) => tr.stop());
+          return await navigator.mediaDevices.getUserMedia({
+            audio: {
+              ...baseConstraints,
+              deviceId: { exact: builtInMic.deviceId }
+            }
+          });
+        }
+      } catch (_) {
+        // Fallback to initialStream if exact device selection is unsupported
+      }
+
+      return initialStream;
+    }
+
     function createPinkNoiseBuffer(ctx, seconds = 4) {
       const length = ctx.sampleRate * seconds;
       const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
@@ -1728,7 +1721,7 @@
         b3 = 0.86650 * b3 + white * 0.3104856;
         b4 = 0.55000 * b4 + white * 0.5329522;
         b5 = -0.7616 * b5 - white * 0.0168980;
-        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
+        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.075;
         b6 = white * 0.115926;
       }
       return buffer;
@@ -1742,7 +1735,7 @@
       }
       const rms = Math.sqrt(sumSq / timeBuf.length);
       const dbfs = 20 * Math.log10(Math.max(rms, 1e-6));
-      return Math.max(45, Math.min(95, dbfs + 102));
+      return Math.max(45, Math.min(95, dbfs + 108));
     }
 
     function updateVolumeMeterUI(splDb) {
@@ -1793,9 +1786,7 @@
     async function startVolumePrecheck() {
       if (isPrecheckingVol || isMeasuring) return;
       try {
-        volStream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-        });
+        volStream = await acquirePhoneMicStream();
         micGranted = true;
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         volCtx = new AudioCtx();
@@ -1812,7 +1803,7 @@
           volNoise.buffer = pink;
           volNoise.loop = true;
           const gain = volCtx.createGain();
-          gain.gain.value = 0.25;
+          gain.gain.value = 0.55;
           volNoise.connect(gain);
           gain.connect(volCtx.destination);
           volNoise.start();
@@ -1823,7 +1814,7 @@
         document.getElementById('vol-precheck-label').textContent = t('volPrecheckStop');
 
         const timeBuf = new Float32Array(volAnalyser.fftSize);
-        let smoothSpl = 62;
+        let smoothSpl = 65;
         const loop = () => {
           if (!isPrecheckingVol || !volAnalyser) return;
           const inst = computeEstimatedSpl(volAnalyser, timeBuf);
@@ -1925,9 +1916,7 @@
       btn.disabled = true;
 
       try {
-        measStream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-        });
+        measStream = await acquirePhoneMicStream();
         micGranted = true;
 
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1946,7 +1935,7 @@
           measNoise.buffer = pink;
           measNoise.loop = true;
           const gain = measCtx.createGain();
-          gain.gain.value = 0.32;
+          gain.gain.value = 0.55;
           measNoise.connect(gain);
           gain.connect(measCtx.destination);
           measNoise.start();
@@ -2100,7 +2089,7 @@
 
     /**
      * =========================================================================
-     * 5. SCREEN 3 UI RENDERING (FADERS, SCALE PILLS, CENTERING, REPORT, CHART)
+     * 5. SCREEN 3 UI RENDERING
      * =========================================================================
      */
     function updateScalePillsUI() {
@@ -2122,9 +2111,13 @@
       const names = (I18N[AppState.lang]?.bandNames?.[AppState.bandCount]) || I18N.en.bandNames[AppState.bandCount];
       const count = AppState.bandCount;
 
-      grid.className = count <= 3
-        ? `grid grid-cols-${count} gap-2.5`
-        : 'grid grid-cols-3 sm:grid-cols-5 gap-2';
+      const gridClassMap = {
+        2: 'grid grid-cols-2 gap-2.5',
+        3: 'grid grid-cols-3 gap-2.5',
+        5: 'grid grid-cols-3 sm:grid-cols-5 gap-2',
+        7: 'grid grid-cols-4 sm:grid-cols-7 gap-2'
+      };
+      grid.className = gridClassMap[count] || 'grid grid-cols-3 gap-2.5';
 
       grid.innerHTML = '';
       AppState.recommendedSteps.forEach((stepVal, idx) => {
@@ -2271,7 +2264,7 @@
 
     /**
      * =========================================================================
-     * 6. 16-SECOND REFERENCE TEST AUDIO SYNTHESIZER (BASS + VOCAL + CYMBAL)
+     * 6. 16-SECOND REFERENCE TEST AUDIO SYNTHESIZER
      * =========================================================================
      */
     function scheduleReferenceCycle(ctx, masterGain, startTime) {
@@ -2366,9 +2359,7 @@
         let smoothSpl = 68;
         if (micGranted && navigator.mediaDevices?.getUserMedia) {
           try {
-            refMicStream = await navigator.mediaDevices.getUserMedia({
-              audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-            });
+            refMicStream = await acquirePhoneMicStream();
             const micSrc = refCtx.createMediaStreamSource(refMicStream);
             refMicAnalyser = refCtx.createAnalyser();
             refMicAnalyser.fftSize = 1024;
@@ -2457,11 +2448,8 @@
 
       document.getElementById('btn-logo-home').addEventListener('click', () => goToStep(1));
       document.getElementById('btn-open-theory').addEventListener('click', () => goToStep(0));
-
-      // Screen 0 Manual CTA
       document.getElementById('btn-start-now').addEventListener('click', () => goToStep(1));
 
-      // Screen 1 Band Selection Cards
       document.querySelectorAll('.band-card').forEach((card) => {
         card.addEventListener('click', () => {
           AppState.bandCount = parseInt(card.dataset.bandPreset, 10);
@@ -2477,7 +2465,6 @@
         arrow.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
       });
 
-      // Screen 2 Controls
       document.getElementById('btn-back-to-s1').addEventListener('click', () => goToStep(1));
 
       document.getElementById('tab-mode-default').addEventListener('click', () => {
@@ -2504,7 +2491,6 @@
       document.getElementById('btn-start-measure').addEventListener('click', startMeasurement);
       document.getElementById('btn-demo-preview').addEventListener('click', runDemoSimulation);
 
-      // Screen 3 Controls
       document.getElementById('btn-remeasure').addEventListener('click', () => goToStep(2));
 
       document.querySelectorAll('.scale-pill').forEach((pill) => {
@@ -2549,7 +2535,6 @@
         }
       });
 
-      // Start on Screen 0 (Manual reading mode)
       goToStep(0);
     });
   </script>
