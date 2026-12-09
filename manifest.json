@@ -1,5 +1,5 @@
 {
-  "name": "CarEQ Fit",
+  "name": "CarEQ Fit (카EQ 핏)",
   "short_name": "CarEQ Fit",
   "start_url": "/CarEQ-fit/",
   "scope": "/CarEQ-fit/",
@@ -8,10 +8,16 @@
   "theme_color": "#FAF8F5",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/3202/3202926.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
