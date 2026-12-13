@@ -385,6 +385,14 @@
           블루투스·카플레이·USB 연결 상태에서 스마트폰 내장 마이크로 측정합니다. 앱이 직접 테스트음을 재생합니다.
         </p>
 
+        <!-- FM Mode Bluetooth Off Reminder Banner -->
+        <div id="fm-bt-off-banner" class="hidden px-3.5 py-2.5 rounded-2xl bg-coralSoft border border-coral/30 flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-coral/15 text-coral flex items-center justify-center font-extrabold text-[11px] shrink-0 mt-0.5">BT</span>
+          <p id="fm-bt-off-text" class="text-[11px] text-inkPrimary leading-snug">
+            <strong>잠깐! 스마트폰 상단바에서 블루투스를 먼저 꺼주세요.</strong> 블루투스가 켜져 있으면 차량이 통화 모드로 전환되어 앞 6~7초가 끊깁니다. 빈 주파수(지지직 소리)에 맞추고 측정하세요.
+          </p>
+        </div>
+
         <!-- Real-Time Microphone dB Volume Level Meter -->
         <section aria-label="Real-time Volume Guide" class="bg-atelierCard border border-atelierBorder rounded-2xl p-3.5 shadow-atelier flex flex-col gap-2.5">
           <div class="flex items-center justify-between gap-2">
@@ -664,7 +672,8 @@
         tabDefault: '기본 (블루투스 · 유선)',
         tabFm: 'FM 라디오 (대체 측정)',
         modeDescDefault: '블루투스·카플레이·USB 연결 상태에서 스마트폰 내장 마이크로 측정합니다. 앱이 직접 테스트음을 재생합니다.',
-        modeDescFm: '일부 차량에서 블루투스 통화 모드로 강제 전환될 경우, 차량 라디오를 빈 주파수(지지직 소리)에 맞추고 측정하세요.',
+        modeDescFm: '차량 라디오를 방송이 안 나오는 빈 주파수(지지직 소리)에 맞추고 측정하세요.',
+        fmBtOffText: '<strong>잠깐! 스마트폰 상단바에서 블루투스를 먼저 꺼주세요.</strong> 블루투스가 켜져 있으면 차량이 통화 모드로 전환되어 앞 6~7초가 끊깁니다. 빈 주파수(지지직 소리)에 맞추고 측정하세요.',
         volMeterTitle: '실시간 볼륨 가이드',
         volPrecheckStart: '볼륨 미리 맞추기',
         volPrecheckStop: '볼륨 확인 중지',
@@ -676,6 +685,7 @@
         s2Fig8Title: '얼굴 앞 25~30cm에서 8자(∞)로 천천히 흔들기',
         s2Fig8Hint: '운전석 머리 위치 주변의 공간 평균 음향을 10초 동안 정밀 수집합니다.',
         btnStartMeasure: '10초 공간 측정 시작',
+        btnWaitingSignal: '소리 연결 대기 중... (스피커 소리 감지 시 자동 시작)',
         btnMeasuring: '측정 중... 8자로 천천히 흔들어주세요',
         btnDemoPreview: '데모 데이터로 결과 미리보기',
 
@@ -766,7 +776,8 @@
         tabDefault: 'Standard (Bluetooth · Wired)',
         tabFm: 'FM Radio (Fallback Mode)',
         modeDescDefault: 'Works over Bluetooth, CarPlay, Android Auto, or AUX using your phone’s built-in mic and calibrated pink noise.',
-        modeDescFm: 'If your car forces Bluetooth call mode during capture, tune your car FM radio to empty static noise and measure.',
+        modeDescFm: 'Tune your car FM radio to empty static noise and measure.',
+        fmBtOffText: '<strong>Turn off Bluetooth on your phone first!</strong> If Bluetooth stays connected, Android forces call mode and drops the first 6–7 seconds. Turn off Bluetooth, tune FM to empty static, then measure.',
         volMeterTitle: 'Live Volume Level Guide',
         volPrecheckStart: 'Check Volume First',
         volPrecheckStop: 'Stop Check',
@@ -778,6 +789,7 @@
         s2Fig8Title: 'Move phone in a slow Figure-8 (∞) ~25–30cm from face',
         s2Fig8Hint: 'Captures a 10-second spatial average around the driver’s listening position.',
         btnStartMeasure: 'Start 10-Second Measurement',
+        btnWaitingSignal: 'Waiting for audio signal... (Auto-starts when sound is heard)',
         btnMeasuring: 'Measuring... Keep moving in a Figure-8',
         btnDemoPreview: 'Preview with Demo Data',
 
@@ -868,7 +880,8 @@
         tabDefault: 'Estándar (Bluetooth · Cable)',
         tabFm: 'Radio FM (Modo Alternativo)',
         modeDescDefault: 'Funciona por Bluetooth, CarPlay, Android Auto o AUX usando el micrófono interno del teléfono.',
-        modeDescFm: 'Si el auto fuerza el modo llamada Bluetooth, sintoniza la radio FM en estática vacía antes de medir.',
+        modeDescFm: 'Sintoniza la radio FM en estática vacía antes de medir.',
+        fmBtOffText: '<strong>¡Apaga primero el Bluetooth de tu teléfono!</strong> Si sigue conectado, el auto entra en modo llamada y corta los primeros 6-7 segundos.',
         volMeterTitle: 'Guía de Volumen en Vivo',
         volPrecheckStart: 'Ajustar Volumen',
         volPrecheckStop: 'Detener Prueba',
@@ -880,6 +893,7 @@
         s2Fig8Title: 'Mueve el teléfono en forma de 8 (∞) a 25–30 cm del rostro',
         s2Fig8Hint: 'Recopila el promedio acústico alrededor del asiento del conductor durante 10 segundos.',
         btnStartMeasure: 'Iniciar Medición de 10s',
+        btnWaitingSignal: 'Esperando señal de audio... (Inicia al detectar sonido)',
         btnMeasuring: 'Midiendo... Mueve en forma de 8',
         btnDemoPreview: 'Vista Previa con Datos Demo',
 
@@ -970,7 +984,8 @@
         tabDefault: '標準（Bluetooth · 有線）',
         tabFm: 'FMラジオ（代替測定）',
         modeDescDefault: 'Bluetooth・CarPlay・USB接続のままスマホ内蔵マイクで測定します。アプリからテスト音を再生します。',
-        modeDescFm: '一部車種でBluetooth通話モードに切り替わる場合は、FMラジオを空き周波数（砂嵐音）に合わせて測定してください。',
+        modeDescFm: 'FMラジオを空き周波数（砂嵐音）に合わせて測定してください。',
+        fmBtOffText: '<strong>先にスマホのBluetoothをオフにしてください。</strong>接続されたままだと車が通話モードになり最初の6〜7秒が途切れます。',
         volMeterTitle: 'リアルタイム音量ガイド',
         volPrecheckStart: '音量を事前チェック',
         volPrecheckStop: 'チェック停止',
@@ -982,6 +997,7 @@
         s2Fig8Title: '顔の前25〜30cmでスマホを8の字(∞)にゆっくり動かす',
         s2Fig8Hint: '運転席の頭部周辺の空間平均データを10秒間正確に収集します。',
         btnStartMeasure: '10秒空間測定を開始',
+        btnWaitingSignal: '音声接続を待機中...（音を検知すると自動開始）',
         btnMeasuring: '測定中... ゆっくり8の字に動かしてください',
         btnDemoPreview: 'デモデータで結果を見る',
 
@@ -1072,7 +1088,8 @@
         tabDefault: 'Standard (Bluetooth · Kabel)',
         tabFm: 'UKW-Radio (Alternativ)',
         modeDescDefault: 'Funktioniert per Bluetooth, CarPlay, Android Auto oder AUX über das integrierte Smartphone-Mikrofon.',
-        modeDescFm: 'Falls Ihr Auto in den Bluetooth-Sprachmodus wechselt, stellen Sie das UKW-Radio auf leeres Rauschen ein.',
+        modeDescFm: 'Stellen Sie das UKW-Radio auf leeres Rauschen ein.',
+        fmBtOffText: '<strong>Schalten Sie zuerst Bluetooth am Smartphone aus!</strong> Sonst wechselt das Auto in den Freisprechmodus und schneidet die ersten 6–7 Sekunden ab.',
         volMeterTitle: 'Live-Lautstärke-Anzeige',
         volPrecheckStart: 'Lautstärke prüfen',
         volPrecheckStop: 'Prüfung stoppen',
@@ -1084,6 +1101,7 @@
         s2Fig8Title: 'Smartphone 25–30 cm vor dem Gesicht in einer 8 (∞) bewegen',
         s2Fig8Hint: 'Erfasst 10 Sekunden lang den räumlichen Durchschnitt rund um den Fahrersitz.',
         btnStartMeasure: '10-Sekunden-Messung starten',
+        btnWaitingSignal: 'Warte auf Audiosignal... (Startet automatisch bei Ton)',
         btnMeasuring: 'Messung läuft... Langsam in einer 8 bewegen',
         btnDemoPreview: 'Ergebnis mit Demo-Daten ansehen',
 
@@ -1174,7 +1192,8 @@
         tabDefault: 'Standard (Bluetooth · Câble)',
         tabFm: 'Radio FM (Alternatif)',
         modeDescDefault: 'Fonctionne en Bluetooth, CarPlay, Android Auto ou AUX via le micro intégré du téléphone.',
-        modeDescFm: 'Si la voiture bascule en mode appel Bluetooth, réglez la radio FM sur une fréquence vide avant de mesurer.',
+        modeDescFm: 'Réglez la radio FM sur une fréquence vide avant de mesurer.',
+        fmBtOffText: '<strong>Désactivez d’abord le Bluetooth sur votre téléphone !</strong> Sinon la voiture passe en mode appel et coupe les 6–7 premières secondes.',
         volMeterTitle: 'Guide de Volume en Direct',
         volPrecheckStart: 'Tester le Volume',
         volPrecheckStop: 'Arrêter le Test',
@@ -1186,6 +1205,7 @@
         s2Fig8Title: 'Déplacez le téléphone en 8 (∞) à 25–30 cm du visage',
         s2Fig8Hint: 'Capture la moyenne acoustique autour du conducteur pendant 10 secondes.',
         btnStartMeasure: 'Lancer la Mesure (10s)',
+        btnWaitingSignal: 'En attente du signal audio... (Démarrage auto)',
         btnMeasuring: 'Mesure en cours... Décrivez un 8 lentement',
         btnDemoPreview: 'Aperçu avec Données Démo',
 
@@ -1276,7 +1296,8 @@
         tabDefault: 'Padrão (Bluetooth · Cabo)',
         tabFm: 'Rádio FM (Alternativo)',
         modeDescDefault: 'Funciona via Bluetooth, CarPlay, Android Auto ou AUX usando o microfone interno do celular.',
-        modeDescFm: 'Se o carro entrar em modo chamada Bluetooth, sintonize o rádio FM em chiado vazio antes de medir.',
+        modeDescFm: 'Sintonize o rádio FM em chiado vazio antes de medir.',
+        fmBtOffText: '<strong>Desligue primeiro o Bluetooth do celular!</strong> Se continuar conectado, o carro entra em modo chamada e corta os primeiros 6–7 segundos.',
         volMeterTitle: 'Guia de Volume em Tempo Real',
         volPrecheckStart: 'Testar Volume',
         volPrecheckStop: 'Parar Teste',
@@ -1288,6 +1309,7 @@
         s2Fig8Title: 'Mova o celular em formato de 8 (∞) a 25–30 cm do rosto',
         s2Fig8Hint: 'Coleta a média espacial ao redor do motorista durante 10 segundos.',
         btnStartMeasure: 'Iniciar Medição de 10s',
+        btnWaitingSignal: 'Aguardando sinal de áudio... (Inicia ao ouvir som)',
         btnMeasuring: 'Medindo... Mova lentamente em 8',
         btnDemoPreview: 'Ver Resultado Demo',
 
@@ -1378,7 +1400,8 @@
         tabDefault: 'قياسي (بلوتوث · سلكي)',
         tabFm: 'راديو FM (بديل)',
         modeDescDefault: 'يعمل عبر البلوتوث أو CarPlay أو USB باستخدام ميكروفون الهاتف الداخلي.',
-        modeDescFm: 'إذا تحولت السيارة لوضع مكالمات البلوتوث، اضبط راديو FM على تردد فارغ قبل القياس.',
+        modeDescFm: 'اضبط راديو FM على تردد فارغ قبل القياس.',
+        fmBtOffText: '<strong>أوقف البلوتوث في هاتفك أولاً!</strong> إذا بقي متصلاً ستنتقل السيارة لوضع المكالمات وينقطع الصوت في أول 6-7 ثوانٍ.',
         volMeterTitle: 'مقياس مستوى الصوت المباشر',
         volPrecheckStart: 'فحص مستوى الصوت',
         volPrecheckStop: 'إيقاف الفحص',
@@ -1390,6 +1413,7 @@
         s2Fig8Title: 'حرّك الهاتف بشكل رقم 8 (∞) ببطء على بُعد 25–30 سم من وجهك',
         s2Fig8Hint: 'يجمع المتوسط الصوتي المكاني حول مقعد السائق لمدة 10 ثوانٍ بدقة.',
         btnStartMeasure: 'بدء القياس لمدة 10 ثوانٍ',
+        btnWaitingSignal: 'في انتظار اتصال الصوت... (يبدأ تلقائياً عند سماع الصوت)',
         btnMeasuring: 'جارٍ القياس... استمر في التحريك بشكل 8',
         btnDemoPreview: 'معاينة النتيجة ببيانات تجريبية',
 
@@ -1567,6 +1591,8 @@
       document.getElementById('tab-mode-default').textContent = t('tabDefault');
       document.getElementById('tab-mode-fm').textContent = t('tabFm');
       document.getElementById('s2-mode-desc').textContent = AppState.measureMode === 'default' ? t('modeDescDefault') : t('modeDescFm');
+      document.getElementById('fm-bt-off-text').innerHTML = t('fmBtOffText');
+      document.getElementById('fm-bt-off-banner').classList.toggle('hidden', AppState.measureMode !== 'fm');
       document.getElementById('vol-meter-title').textContent = t('volMeterTitle');
       document.getElementById('vol-precheck-label').textContent = isPrecheckingVol ? t('volPrecheckStop') : t('volPrecheckStart');
       if (!isPrecheckingVol && !isMeasuring) {
@@ -1956,7 +1982,7 @@
         if (AppState.measureMode === 'default') {
           measOutCtx = new AudioCtx();
           if (measOutCtx.state === 'suspended') await measOutCtx.resume();
-          const pink = createPinkNoiseBuffer(measOutCtx, 12);
+          const pink = createPinkNoiseBuffer(measOutCtx, 20);
           measNoise = measOutCtx.createBufferSource();
           measNoise.buffer = pink;
           measNoise.loop = true;
@@ -1968,35 +1994,56 @@
         }
 
         isMeasuring = true;
-        btn.textContent = t('btnMeasuring');
+        btn.textContent = t('btnWaitingSignal');
 
         const freqData = new Float32Array(measAnalyser.frequencyBinCount);
         const timeData = new Float32Array(measAnalyser.fftSize);
         const accumPower = new Float64Array(STANDARD_FREQS.length);
         let sampleFrames = 0;
-        let smoothSpl = 68;
+        let smoothSpl = 52;
 
         const durationMs = 10000;
-        const startTime = performance.now();
+        const initTime = performance.now();
+        let activeMeasureStart = null;
+        let activeConsecutiveFrames = 0;
         const nyquist = measCtx.sampleRate / 2;
 
         const tick = (now) => {
           if (!isMeasuring) return;
-          const elapsed = now - startTime;
+
+          const instSpl = computeEstimatedSpl(measAnalyser, timeData);
+          smoothSpl = smoothSpl * 0.78 + instSpl * 0.22;
+          updateVolumeMeterUI(smoothSpl);
+
+          measAnalyser.getFloatFrequencyData(freqData);
+          drawLiveRta(freqData);
+
+          // 차량 통화 연결 전환이 끝나고 실제 스피커 소리(>54dB)가 안정적으로 수음될 때부터 10초 측정 시작
+          // (최대 8초 대기 후에도 신호가 약하면 자동 시작)
+          if (activeMeasureStart === null) {
+            if (instSpl > 54) {
+              activeConsecutiveFrames++;
+            } else {
+              activeConsecutiveFrames = 0;
+            }
+
+            if (activeConsecutiveFrames >= 8 || (now - initTime) > 8000) {
+              activeMeasureStart = now;
+              btn.textContent = t('btnMeasuring');
+            } else {
+              measRaf = requestAnimationFrame(tick);
+              return;
+            }
+          }
+
+          const elapsed = now - activeMeasureStart;
           const progress = Math.min(1, elapsed / durationMs);
           const secLeft = Math.ceil(Math.max(0, durationMs - elapsed) / 1000);
 
           document.getElementById('measure-timer-text').textContent = `${secLeft}s`;
           document.getElementById('measure-ring').style.strokeDashoffset = (RING_CIRC * (1 - progress)).toFixed(2);
 
-          const instSpl = computeEstimatedSpl(measAnalyser, timeData);
-          smoothSpl = smoothSpl * 0.8 + instSpl * 0.2;
-          updateVolumeMeterUI(smoothSpl);
-
-          measAnalyser.getFloatFrequencyData(freqData);
-          drawLiveRta(freqData);
-
-          if (elapsed > 1000) {
+          if (elapsed > 300) {
             for (let fIdx = 0; fIdx < STANDARD_FREQS.length; fIdx++) {
               const targetHz = STANDARD_FREQS[fIdx];
               const bin = Math.round((targetHz / nyquist) * freqData.length);
@@ -2495,6 +2542,7 @@
         document.getElementById('tab-mode-default').className = 'py-2 px-2.5 rounded-xl bg-bronze text-white font-extrabold text-xs shadow-sm transition-all text-center';
         document.getElementById('tab-mode-fm').className = 'py-2 px-2.5 rounded-xl bg-transparent text-inkSecondary hover:text-inkPrimary font-bold text-xs transition-all text-center';
         document.getElementById('s2-mode-desc').textContent = t('modeDescDefault');
+        document.getElementById('fm-bt-off-banner').classList.add('hidden');
       });
 
       document.getElementById('tab-mode-fm').addEventListener('click', () => {
@@ -2503,6 +2551,7 @@
         document.getElementById('tab-mode-fm').className = 'py-2 px-2.5 rounded-xl bg-bronze text-white font-extrabold text-xs shadow-sm transition-all text-center';
         document.getElementById('tab-mode-default').className = 'py-2 px-2.5 rounded-xl bg-transparent text-inkSecondary hover:text-inkPrimary font-bold text-xs transition-all text-center';
         document.getElementById('s2-mode-desc').textContent = t('modeDescFm');
+        document.getElementById('fm-bt-off-banner').classList.remove('hidden');
       });
 
       document.getElementById('btn-vol-precheck').addEventListener('click', () => {
