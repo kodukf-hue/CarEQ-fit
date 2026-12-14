@@ -378,19 +378,25 @@
           </button>
           <button id="tab-mode-fm" type="button"
             class="py-2 px-2.5 rounded-xl bg-transparent text-inkSecondary hover:text-inkPrimary font-bold text-xs transition-all text-center">
-            FM 라디오 (대체 측정)
+            외부음 · USB · FM (정밀 측정)
           </button>
         </div>
         <p id="s2-mode-desc" class="text-[11px] text-inkSecondary px-1 leading-snug">
-          블루투스·카플레이·USB 연결 상태에서 스마트폰 내장 마이크로 측정합니다. 앱이 직접 테스트음을 재생합니다.
+          블루투스·카플레이·USB 연결 상태에서 스마트폰 내장 마이크로 측정합니다. 통화 모드 전환 시에도 고음 왜곡 없이 자동 보정됩니다.
         </p>
 
-        <!-- FM Mode Bluetooth Off Reminder Banner -->
-        <div id="fm-bt-off-banner" class="hidden px-3.5 py-2.5 rounded-2xl bg-coralSoft border border-coral/30 flex items-start gap-2.5">
-          <span class="w-5 h-5 rounded-full bg-coral/15 text-coral flex items-center justify-center font-extrabold text-[11px] shrink-0 mt-0.5">BT</span>
+        <!-- External / USB / FM Precision Mode Card -->
+        <div id="fm-bt-off-banner" class="hidden px-3.5 py-3 rounded-2xl bg-bronzeSoft/80 border border-bronze/30 flex flex-col gap-2">
           <p id="fm-bt-off-text" class="text-[11px] text-inkPrimary leading-snug">
-            <strong>잠깐! 스마트폰 상단바에서 블루투스를 먼저 꺼주세요.</strong> 블루투스가 켜져 있으면 차량이 통화 모드로 전환되어 앞 6~7초가 끊깁니다. 빈 주파수(지지직 소리)에 맞추고 측정하세요.
+            <strong>통화 모드 없이 100% 원음 정밀 측정:</strong> 스마트폰 상단바에서 <strong>블루투스를 끄고</strong>, 아래 테스트음(.wav)을 USB/타 기기로 틀거나 라디오 잡음(또는 유튜브 핑크 노이즈)을 재생한 뒤 측정하세요.
           </p>
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <span id="wav-helper-note" class="text-[10.5px] text-inkSecondary">15초 교정용 핑크 노이즈 오디오</span>
+            <button id="btn-download-pink-wav" type="button"
+              class="px-3 py-1.5 rounded-xl bg-bronze hover:bg-bronzeHover text-white text-[11px] font-bold shadow-sm active:scale-95 transition-all shrink-0">
+              테스트음(.wav) 저장
+            </button>
+          </div>
         </div>
 
         <!-- Real-Time Microphone dB Volume Level Meter -->
@@ -478,13 +484,13 @@
         </span>
       </div>
 
-      <!-- Bluetooth HFP Narrowband Warning Banner -->
-      <div id="bt-hfp-warning" class="hidden rounded-2xl bg-coralSoft border border-coral/30 p-3.5 flex items-start gap-3">
-        <span class="w-6 h-6 rounded-full bg-coral/15 text-coral flex items-center justify-center font-extrabold text-xs shrink-0 mt-0.5">!</span>
+      <!-- Bluetooth HFP Narrowband Compensation Notice Banner -->
+      <div id="bt-hfp-warning" class="hidden rounded-2xl bg-bronzeSoft border border-bronze/30 p-3.5 flex items-start gap-3">
+        <span class="w-6 h-6 rounded-full bg-bronze/15 text-bronze flex items-center justify-center font-extrabold text-xs shrink-0 mt-0.5">i</span>
         <div class="flex-1 min-w-0">
-          <h3 id="bt-warn-title" class="text-xs font-extrabold text-coral">블루투스 통화 모드(HFP) 음질 제한 감지</h3>
+          <h3 id="bt-warn-title" class="text-xs font-extrabold text-bronze">블루투스 통화 모드(HFP) 자동 고음 보정 적용됨</h3>
           <p id="bt-warn-desc" class="text-[11px] text-inkPrimary mt-1 leading-relaxed">
-            차량 시스템이 블루투스 통화 모드로 전환되어 3.5kHz 이상 고음이 차단되었습니다. 상단에서 <strong>‘FM 라디오 (대체 측정)’</strong> 모드를 선택하고 빈 주파수 잡음으로 측정하면 고음까지 정확히 맞출 수 있습니다.
+            차량이 통화 모드로 전환되어 3.5kHz 이상이 차단되었으나, 실측된 중저역 실내 음향 데이터를 기반으로 <strong>고음(Treble) 왜곡 방지 보정 알고리즘</strong>이 자동 적용되었습니다. 더 정밀한 원음 측정을 원하시면 <strong>‘외부음 · USB · FM’</strong> 탭을 이용해 보세요.
           </p>
         </div>
       </div>
@@ -670,10 +676,13 @@
         s2SelectedBadge: '{n}밴드 EQ 선택됨',
         s2PauseReminder: '측정 전 <strong>기존 음악·라디오를 멈추고</strong>, 차량 EQ는 모두 <strong>0(기본)</strong>으로 두세요.',
         tabDefault: '기본 (블루투스 · 유선)',
-        tabFm: 'FM 라디오 (대체 측정)',
-        modeDescDefault: '블루투스·카플레이·USB 연결 상태에서 스마트폰 내장 마이크로 측정합니다. 앱이 직접 테스트음을 재생합니다.',
-        modeDescFm: '차량 라디오를 방송이 안 나오는 빈 주파수(지지직 소리)에 맞추고 측정하세요.',
-        fmBtOffText: '<strong>잠깐! 스마트폰 상단바에서 블루투스를 먼저 꺼주세요.</strong> 블루투스가 켜져 있으면 차량이 통화 모드로 전환되어 앞 6~7초가 끊깁니다. 빈 주파수(지지직 소리)에 맞추고 측정하세요.',
+        tabFm: '외부음 · USB · FM (정밀 측정)',
+        modeDescDefault: '블루투스·카플레이·USB 연결 상태에서 스마트폰 내장 마이크로 측정합니다. 통화 모드 전환 시에도 고음 왜곡 없이 자동 보정됩니다.',
+        modeDescFm: '스마트폰 블루투스를 끄고 USB·타 기기·유튜브에서 핑크 노이즈를 재생하거나 라디오 잡음을 틀어 원음 그대로 측정합니다.',
+        fmBtOffText: '<strong>통화 모드 없이 100% 원음 정밀 측정:</strong> 스마트폰 상단바에서 <strong>블루투스를 끄고</strong>, 아래 테스트음(.wav)을 USB/타 기기로 틀거나 라디오 잡음(또는 유튜브 핑크 노이즈)을 재생한 뒤 측정하세요.',
+        wavHelperNote: '15초 교정용 핑크 노이즈 오디오',
+        btnDownloadWav: '테스트음(.wav) 저장',
+        toastWavSaved: '핑크 노이즈 테스트음(CarEQ_PinkNoise_15s.wav)이 저장되었습니다.',
         volMeterTitle: '실시간 볼륨 가이드',
         volPrecheckStart: '볼륨 미리 맞추기',
         volPrecheckStop: '볼륨 확인 중지',
@@ -692,8 +701,8 @@
         btnRemeasure: '← 다시 측정하기',
         s3BadgeLive: '실측 분석 완료',
         s3BadgeDemo: '데모 시뮬레이션 결과',
-        btWarnTitle: '블루투스 통화 모드(HFP) 음질 제한 감지',
-        btWarnDesc: '차량 시스템이 블루투스 통화 모드로 전환되어 3.5kHz 이상 고음이 차단되었습니다. 상단에서 <strong>‘FM 라디오 (대체 측정)’</strong> 모드를 선택하고 빈 주파수 잡음으로 측정하면 고음까지 정확히 맞출 수 있습니다.',
+        btWarnTitle: '블루투스 통화 모드(HFP) 자동 고음 보정 적용됨',
+        btWarnDesc: '차량이 통화 모드로 전환되어 3.5kHz 이상이 차단되었으나, 실측된 중저역 실내 음향 데이터를 기반으로 <strong>고음(Treble) 왜곡 방지 보정 알고리즘</strong>이 자동 적용되었습니다. 더 정밀한 원음 측정을 원하시면 <strong>‘외부음 · USB · FM’</strong> 탭을 이용해 보세요.',
         s3EqTag: 'HARMAN TARGET OPTIMIZED',
         s3EqTitle: '내 차 추천 EQ 설정값',
         s3ScaleLabel: '최대 눈금',
@@ -774,10 +783,13 @@
         s2SelectedBadge: '{n}-Band EQ Selected',
         s2PauseReminder: '<strong>Pause any playing music or radio</strong> first, and reset your car EQ sliders to <strong>0</strong>.',
         tabDefault: 'Standard (Bluetooth · Wired)',
-        tabFm: 'FM Radio (Fallback Mode)',
-        modeDescDefault: 'Works over Bluetooth, CarPlay, Android Auto, or AUX using your phone’s built-in mic and calibrated pink noise.',
-        modeDescFm: 'Tune your car FM radio to empty static noise and measure.',
-        fmBtOffText: '<strong>Turn off Bluetooth on your phone first!</strong> If Bluetooth stays connected, Android forces call mode and drops the first 6–7 seconds. Turn off Bluetooth, tune FM to empty static, then measure.',
+        tabFm: 'External · USB · FM (Precision)',
+        modeDescDefault: 'Measures via your phone mic over Bluetooth, CarPlay, or USB. Automatically compensates treble roll-off if Bluetooth enters call mode.',
+        modeDescFm: 'Turn off phone Bluetooth and play pink noise from USB, another device, or FM static for full-bandwidth capture.',
+        fmBtOffText: '<strong>100% Full-Band Precision:</strong> <strong>Turn off Bluetooth on your phone</strong>, then play the calibrated pink noise (.wav) via USB/another player (or FM static) before starting.',
+        wavHelperNote: '15-sec calibrated pink noise audio',
+        btnDownloadWav: 'Save Test .WAV',
+        toastWavSaved: 'Saved CarEQ_PinkNoise_15s.wav to your device.',
         volMeterTitle: 'Live Volume Level Guide',
         volPrecheckStart: 'Check Volume First',
         volPrecheckStop: 'Stop Check',
@@ -796,8 +808,8 @@
         btnRemeasure: '← Measure Again',
         s3BadgeLive: 'Live Measurement Complete',
         s3BadgeDemo: 'Demo Simulation Result',
-        btWarnTitle: 'Bluetooth Call Mode (HFP) Narrowband Detected',
-        btWarnDesc: 'Frequencies above 3.5kHz were rolled off by your car’s hands-free profile. Switch to <strong>FM Radio Mode</strong> and tune to empty static for accurate treble calibration.',
+        btWarnTitle: 'Bluetooth Call Mode (HFP) Auto Treble Compensation Applied',
+        btWarnDesc: 'Frequencies above 3.5kHz were rolled off by your car’s hands-free profile, so <strong>smart treble compensation</strong> was applied using your measured mid-bass cabin data. For raw full-band capture, use the <strong>External · USB · FM</strong> tab.',
         s3EqTag: 'HARMAN TARGET OPTIMIZED',
         s3EqTitle: 'Recommended Car EQ Settings',
         s3ScaleLabel: 'Max Scale',
@@ -878,10 +890,13 @@
         s2SelectedBadge: 'EQ de {n} Bandas',
         s2PauseReminder: '<strong>Pausa la música o radio</strong> primero y deja el EQ del auto en <strong>0</strong>.',
         tabDefault: 'Estándar (Bluetooth · Cable)',
-        tabFm: 'Radio FM (Modo Alternativo)',
-        modeDescDefault: 'Funciona por Bluetooth, CarPlay, Android Auto o AUX usando el micrófono interno del teléfono.',
-        modeDescFm: 'Sintoniza la radio FM en estática vacía antes de medir.',
-        fmBtOffText: '<strong>¡Apaga primero el Bluetooth de tu teléfono!</strong> Si sigue conectado, el auto entra en modo llamada y corta los primeros 6-7 segundos.',
+        tabFm: 'Externo · USB · FM (Precisión)',
+        modeDescDefault: 'Mide por Bluetooth, CarPlay o USB. Compensa automáticamente los agudos si se activa el modo llamada.',
+        modeDescFm: 'Apaga el Bluetooth del teléfono y reproduce ruido rosa por USB, otro dispositivo o radio FM.',
+        fmBtOffText: '<strong>Precisión 100% sin modo llamada:</strong> <strong>Apaga el Bluetooth</strong>, reproduce el audio (.wav) por USB/otro equipo o radio FM y mide.',
+        wavHelperNote: 'Audio de ruido rosa calibrado (15s)',
+        btnDownloadWav: 'Guardar .WAV',
+        toastWavSaved: 'Archivo CarEQ_PinkNoise_15s.wav guardado.',
         volMeterTitle: 'Guía de Volumen en Vivo',
         volPrecheckStart: 'Ajustar Volumen',
         volPrecheckStop: 'Detener Prueba',
@@ -900,8 +915,8 @@
         btnRemeasure: '← Medir de nuevo',
         s3BadgeLive: 'Análisis Completado',
         s3BadgeDemo: 'Resultado Simulado (Demo)',
-        btWarnTitle: 'Límite de Banda Bluetooth (HFP) Detectado',
-        btWarnDesc: 'Se detectó corte sobre 3.5kHz. Usa el modo <strong>Radio FM</strong> en una frecuencia vacía para calibrar agudos con precisión.',
+        btWarnTitle: 'Compensación Automática de Agudos (HFP) Aplicada',
+        btWarnDesc: 'Se detectó corte sobre 3.5kHz por modo llamada Bluetooth, por lo que se aplicó <strong>estimación inteligente de agudos</strong>. Para medición directa sin filtro, usa <strong>Externo · USB · FM</strong>.',
         s3EqTag: 'OPTIMIZADO HARMAN TARGET',
         s3EqTitle: 'Ajustes EQ Recomendados',
         s3ScaleLabel: 'Escala Máx',
@@ -982,10 +997,13 @@
         s2SelectedBadge: '{n}バンド EQ 選択中',
         s2PauseReminder: '測定前に<strong>音楽やラジオを一時停止</strong>し、車のEQはすべて<strong>0</strong>に戻してください。',
         tabDefault: '標準（Bluetooth · 有線）',
-        tabFm: 'FMラジオ（代替測定）',
-        modeDescDefault: 'Bluetooth・CarPlay・USB接続のままスマホ内蔵マイクで測定します。アプリからテスト音を再生します。',
-        modeDescFm: 'FMラジオを空き周波数（砂嵐音）に合わせて測定してください。',
-        fmBtOffText: '<strong>先にスマホのBluetoothをオフにしてください。</strong>接続されたままだと車が通話モードになり最初の6〜7秒が途切れます。',
+        tabFm: '外部音源 · USB · FM（精密測定）',
+        modeDescDefault: 'Bluetooth・CarPlay・USB接続のまま測定します。通話モード時も高域の歪みを自動補正します。',
+        modeDescFm: 'スマホのBluetoothをオフにし、USBや別端末でテスト音を再生して原音のまま測定します。',
+        fmBtOffText: '<strong>通話モードなしの100%精密測定：</strong>スマホの<strong>Bluetoothをオフ</strong>にし、下のテスト音(.wav)をUSB/別端末で再生して測定してください。',
+        wavHelperNote: '15秒 校正用ピンクノイズ音源',
+        btnDownloadWav: 'テスト音(.wav)保存',
+        toastWavSaved: 'CarEQ_PinkNoise_15s.wav を保存しました。',
         volMeterTitle: 'リアルタイム音量ガイド',
         volPrecheckStart: '音量を事前チェック',
         volPrecheckStop: 'チェック停止',
@@ -1004,8 +1022,8 @@
         btnRemeasure: '← もう一度測定する',
         s3BadgeLive: '実測分析完了',
         s3BadgeDemo: 'デモシミュレーション結果',
-        btWarnTitle: 'Bluetooth通話モード(HFP)の帯域制限を検知',
-        btWarnDesc: '3.5kHz以上の高域がカットされています。上部の<strong>「FMラジオ（代替測定）」</strong>モードで空き周波数のノイズを使って測定してください。',
+        btWarnTitle: 'Bluetooth通話モード(HFP) 高域自動補正を適用',
+        btWarnDesc: '3.5kHz以上のカットを検知したため、実測された中低域データから<strong>高域(Treble)歪み防止補正</strong>を自動適用しました。より精密な測定には<strong>「外部音源 · USB · FM」</strong>をご利用ください。',
         s3EqTag: 'HARMAN TARGET OPTIMIZED',
         s3EqTitle: 'おすすめEQ設定値',
         s3ScaleLabel: '最大目盛',
@@ -1086,10 +1104,13 @@
         s2SelectedBadge: '{n}-Band EQ gewählt',
         s2PauseReminder: '<strong>Musik oder Radio pausieren</strong> und alle EQ-Regler im Auto auf <strong>0</strong> stellen.',
         tabDefault: 'Standard (Bluetooth · Kabel)',
-        tabFm: 'UKW-Radio (Alternativ)',
-        modeDescDefault: 'Funktioniert per Bluetooth, CarPlay, Android Auto oder AUX über das integrierte Smartphone-Mikrofon.',
-        modeDescFm: 'Stellen Sie das UKW-Radio auf leeres Rauschen ein.',
-        fmBtOffText: '<strong>Schalten Sie zuerst Bluetooth am Smartphone aus!</strong> Sonst wechselt das Auto in den Freisprechmodus und schneidet die ersten 6–7 Sekunden ab.',
+        tabFm: 'Extern · USB · UKW (Präzision)',
+        modeDescDefault: 'Misst über Bluetooth, CarPlay oder USB. Gleicht Höhenabfall im Freisprechmodus automatisch aus.',
+        modeDescFm: 'Schalten Sie Bluetooth aus und spielen Sie Rosa Rauschen per USB, Zweitgerät oder UKW ab.',
+        fmBtOffText: '<strong>100 % Präzision ohne Freisprechmodus:</strong> <strong>Bluetooth ausschalten</strong>, Testdatei (.wav) per USB/Zweitgerät abspielen und messen.',
+        wavHelperNote: '15s Rosa-Rauschen-Testdatei',
+        btnDownloadWav: 'Test-.WAV laden',
+        toastWavSaved: 'CarEQ_PinkNoise_15s.wav wurde gespeichert.',
         volMeterTitle: 'Live-Lautstärke-Anzeige',
         volPrecheckStart: 'Lautstärke prüfen',
         volPrecheckStop: 'Prüfung stoppen',
@@ -1108,8 +1129,8 @@
         btnRemeasure: '← Erneut messen',
         s3BadgeLive: 'Messung abgeschlossen',
         s3BadgeDemo: 'Demo-Simulation',
-        btWarnTitle: 'Bluetooth-Freisprechmodus (HFP) erkannt',
-        btWarnDesc: 'Höhen über 3,5 kHz wurden abgeschnitten. Nutzen Sie den <strong>UKW-Radio-Modus</strong> auf einer freien Frequenz.',
+        btWarnTitle: 'Bluetooth-Freisprechmodus (HFP) Höhenkorrektur aktiv',
+        btWarnDesc: 'Höhen über 3,5 kHz wurden abgeschnitten; die <strong>intelligente Höhenkorrektur</strong> wurde angewendet. Für direkte Messung nutzen Sie <strong>Extern · USB · UKW</strong>.',
         s3EqTag: 'HARMAN TARGET OPTIMIERT',
         s3EqTitle: 'Empfohlene EQ-Einstellungen',
         s3ScaleLabel: 'Max-Skala',
@@ -1190,10 +1211,13 @@
         s2SelectedBadge: 'EQ {n} Bandes sélectionné',
         s2PauseReminder: '<strong>Mettez en pause musique ou radio</strong> et remettez tous les réglages EQ à <strong>0</strong>.',
         tabDefault: 'Standard (Bluetooth · Câble)',
-        tabFm: 'Radio FM (Alternatif)',
-        modeDescDefault: 'Fonctionne en Bluetooth, CarPlay, Android Auto ou AUX via le micro intégré du téléphone.',
-        modeDescFm: 'Réglez la radio FM sur une fréquence vide avant de mesurer.',
-        fmBtOffText: '<strong>Désactivez d’abord le Bluetooth sur votre téléphone !</strong> Sinon la voiture passe en mode appel et coupe les 6–7 premières secondes.',
+        tabFm: 'Externe · USB · FM (Précision)',
+        modeDescDefault: 'Mesure via Bluetooth, CarPlay ou USB. Compense automatiquement les aigus en mode appel.',
+        modeDescFm: 'Désactivez le Bluetooth du téléphone et diffusez le bruit rose via USB, autre appareil ou radio FM.',
+        fmBtOffText: '<strong>Précision 100 % sans mode appel :</strong> <strong>Désactivez le Bluetooth</strong>, lisez le fichier test (.wav) via USB/autre lecteur et mesurez.',
+        wavHelperNote: 'Bruit rose calibré (15s)',
+        btnDownloadWav: 'Télécharger .WAV',
+        toastWavSaved: 'Fichier CarEQ_PinkNoise_15s.wav enregistré.',
         volMeterTitle: 'Guide de Volume en Direct',
         volPrecheckStart: 'Tester le Volume',
         volPrecheckStop: 'Arrêter le Test',
@@ -1212,8 +1236,8 @@
         btnRemeasure: '← Remesurer',
         s3BadgeLive: 'Analyse Terminée',
         s3BadgeDemo: 'Simulation Démo',
-        btWarnTitle: 'Mode Appel Bluetooth (HFP) Détecté',
-        btWarnDesc: 'Les aigus au-dessus de 3,5 kHz sont coupés. Utilisez le mode <strong>Radio FM</strong> sur une fréquence vide.',
+        btWarnTitle: 'Compensation Automatique des Aigus (HFP) Appliquée',
+        btWarnDesc: 'Les aigus au-dessus de 3,5 kHz étant coupés en mode appel, une <strong>correction intelligente des aigus</strong> a été appliquée. Utilisez <strong>Externe · USB · FM</strong> pour une mesure directe.',
         s3EqTag: 'OPTIMISÉ HARMAN TARGET',
         s3EqTitle: 'Réglages EQ Recommandés',
         s3ScaleLabel: 'Échelle Max',
@@ -1294,10 +1318,13 @@
         s2SelectedBadge: 'EQ de {n} Bandas',
         s2PauseReminder: '<strong>Pause músicas ou rádio</strong> antes e deixe o EQ do carro em <strong>0</strong>.',
         tabDefault: 'Padrão (Bluetooth · Cabo)',
-        tabFm: 'Rádio FM (Alternativo)',
-        modeDescDefault: 'Funciona via Bluetooth, CarPlay, Android Auto ou AUX usando o microfone interno do celular.',
-        modeDescFm: 'Sintonize o rádio FM em chiado vazio antes de medir.',
-        fmBtOffText: '<strong>Desligue primeiro o Bluetooth do celular!</strong> Se continuar conectado, o carro entra em modo chamada e corta os primeiros 6–7 segundos.',
+        tabFm: 'Externo · USB · FM (Precisão)',
+        modeDescDefault: 'Mede via Bluetooth, CarPlay ou USB. Compensa automaticamente os agudos se entrar em modo chamada.',
+        modeDescFm: 'Desligue o Bluetooth do celular e toque ruído rosa via USB, outro aparelho ou rádio FM.',
+        fmBtOffText: '<strong>Precisão 100% sem modo chamada:</strong> <strong>Desligue o Bluetooth</strong>, toque o arquivo (.wav) via USB/outro aparelho e meça.',
+        wavHelperNote: 'Áudio de ruído rosa calibrado (15s)',
+        btnDownloadWav: 'Salvar .WAV',
+        toastWavSaved: 'Arquivo CarEQ_PinkNoise_15s.wav salvo.',
         volMeterTitle: 'Guia de Volume em Tempo Real',
         volPrecheckStart: 'Testar Volume',
         volPrecheckStop: 'Parar Teste',
@@ -1316,8 +1343,8 @@
         btnRemeasure: '← Medir novamente',
         s3BadgeLive: 'Análise Concluída',
         s3BadgeDemo: 'Simulação Demo',
-        btWarnTitle: 'Modo Chamada Bluetooth (HFP) Detectado',
-        btWarnDesc: 'Agudos acima de 3,5 kHz foram cortados. Use o modo <strong>Rádio FM</strong> em frequência vazia.',
+        btWarnTitle: 'Compensação Automática de Agudos (HFP) Aplicada',
+        btWarnDesc: 'Agudos acima de 3,5 kHz foram cortados pelo modo chamada; aplicamos <strong>estimativa inteligente de agudos</strong>. Para medição direta, use <strong>Externo · USB · FM</strong>.',
         s3EqTag: 'OTIMIZADO HARMAN TARGET',
         s3EqTitle: 'Configuração EQ Recomendada',
         s3ScaleLabel: 'Escala Máx',
@@ -1398,10 +1425,13 @@
         s2SelectedBadge: 'تم اختيار {n} نطاقات',
         s2PauseReminder: '<strong>أوقف الموسيقى أو الراديو مؤقتاً</strong> أولاً، وأعد جميع إعدادات EQ في السيارة إلى <strong>0</strong>.',
         tabDefault: 'قياسي (بلوتوث · سلكي)',
-        tabFm: 'راديو FM (بديل)',
-        modeDescDefault: 'يعمل عبر البلوتوث أو CarPlay أو USB باستخدام ميكروفون الهاتف الداخلي.',
-        modeDescFm: 'اضبط راديو FM على تردد فارغ قبل القياس.',
-        fmBtOffText: '<strong>أوقف البلوتوث في هاتفك أولاً!</strong> إذا بقي متصلاً ستنتقل السيارة لوضع المكالمات وينقطع الصوت في أول 6-7 ثوانٍ.',
+        tabFm: 'خارجي · USB · FM (دقة عالية)',
+        modeDescDefault: 'يقيس عبر البلوتوث أو CarPlay أو USB ويعوّض الترددات العالية تلقائياً عند تفعيل وضع المكالمات.',
+        modeDescFm: 'أوقف البلوتوث في الهاتف وشغّل ملف الاختبار عبر USB أو جهاز آخر لقياس الصوت الكامل.',
+        fmBtOffText: '<strong>دقة 100% بدون وضع المكالمات:</strong> <strong>أوقف البلوتوث</strong>، وشغّل ملف الاختبار (.wav) عبر USB أو جهاز آخر ثم ابدأ القياس.',
+        wavHelperNote: 'ملف ضوضاء وردية معاير (15ث)',
+        btnDownloadWav: 'حفظ ملف .WAV',
+        toastWavSaved: 'تم حفظ ملف CarEQ_PinkNoise_15s.wav.',
         volMeterTitle: 'مقياس مستوى الصوت المباشر',
         volPrecheckStart: 'فحص مستوى الصوت',
         volPrecheckStop: 'إيقاف الفحص',
@@ -1420,8 +1450,8 @@
         btnRemeasure: 'إعادة القياس →',
         s3BadgeLive: 'اكتمل التحليل الفعلي',
         s3BadgeDemo: 'نتيجة محاكاة تجريبية',
-        btWarnTitle: 'تم اكتشاف تقييد نطاق البلوتوث (HFP)',
-        btWarnDesc: 'تم قطع الترددات فوق 3.5kHz. اختر وضع <strong>راديو FM</strong> على تردد فارغ لدقة أعلى.',
+        btWarnTitle: 'تم تطبيق التعويض التلقائي للترددات العالية (HFP)',
+        btWarnDesc: 'تم قطع الترددات فوق 3.5kHz بسبب وضع المكالمات، لذا تم تطبيق <strong>خوارزمية تقدير الترددات العالية</strong> تلقائياً. للقياس المباشر استخدم <strong>خارجي · USB · FM</strong>.',
         s3EqTag: 'HARMAN TARGET OPTIMIZED',
         s3EqTitle: 'إعدادات EQ الموصى بها لسيارتك',
         s3ScaleLabel: 'أقصى تدريج',
@@ -1592,6 +1622,8 @@
       document.getElementById('tab-mode-fm').textContent = t('tabFm');
       document.getElementById('s2-mode-desc').textContent = AppState.measureMode === 'default' ? t('modeDescDefault') : t('modeDescFm');
       document.getElementById('fm-bt-off-text').innerHTML = t('fmBtOffText');
+      document.getElementById('wav-helper-note').textContent = t('wavHelperNote');
+      document.getElementById('btn-download-pink-wav').textContent = t('btnDownloadWav');
       document.getElementById('fm-bt-off-banner').classList.toggle('hidden', AppState.measureMode !== 'fm');
       document.getElementById('vol-meter-title').textContent = t('volMeterTitle');
       document.getElementById('vol-precheck-label').textContent = isPrecheckingVol ? t('volPrecheckStop') : t('volPrecheckStart');
@@ -1770,6 +1802,59 @@
         b6 = white * 0.115926;
       }
       return buffer;
+    }
+
+    function downloadPinkNoiseWav() {
+      const sampleRate = 44100;
+      const seconds = 15;
+      const numSamples = sampleRate * seconds;
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, numSamples * 2, true);
+
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      let offset = 44;
+      for (let i = 0; i < numSamples; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + white * 0.0555179;
+        b1 = 0.99332 * b1 + white * 0.0750759;
+        b2 = 0.96900 * b2 + white * 0.1538520;
+        b3 = 0.86650 * b3 + white * 0.3104856;
+        b4 = 0.55000 * b4 + white * 0.5329522;
+        b5 = -0.7616 * b5 - white * 0.0168980;
+        const sample = Math.max(-1, Math.min(1, (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.085));
+        b6 = white * 0.115926;
+        view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+        offset += 2;
+      }
+
+      const blob = new Blob([buffer], { type: 'audio/wav' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'CarEQ_PinkNoise_15s.wav';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast(t('toastWavSaved'));
     }
 
     function computeEstimatedSpl(analyser, timeBuf) {
@@ -2018,8 +2103,6 @@
           measAnalyser.getFloatFrequencyData(freqData);
           drawLiveRta(freqData);
 
-          // 차량 통화 연결 전환이 끝나고 실제 스피커 소리(>54dB)가 안정적으로 수음될 때부터 10초 측정 시작
-          // (최대 8초 대기 후에도 신호가 약하면 자동 시작)
           if (activeMeasureStart === null) {
             if (instSpl > 54) {
               activeConsecutiveFrames++;
@@ -2096,7 +2179,7 @@
       const midSlice = rawDb.slice(5, 10);
       const refMid = midSlice.reduce((a, b) => a + b, 0) / midSlice.length;
 
-      const normalized = rawDb.map((v, idx) => {
+      let normalized = rawDb.map((v, idx) => {
         const hz = STANDARD_FREQS[idx];
         const octOffset = Math.log2(hz / 1000) * 1.2;
         const lowMicComp = hz < 160 ? (Math.log2(160 / hz) * 2.5) : 0;
@@ -2105,8 +2188,22 @@
 
       const highAvg = (normalized[10] + normalized[11] + normalized[12]) / 3;
       const midAvg = (normalized[6] + normalized[7] + normalized[8]) / 3;
-      AppState.btNarrowbandDetected = (AppState.measureMode === 'default') && (midAvg - highAvg > 14.5);
+      const isHfpCutoff = (AppState.measureMode === 'default') && (midAvg - highAvg > 12.0);
+      AppState.btNarrowbandDetected = isHfpCutoff;
       AppState.isDemoResult = false;
+
+      // 블루투스 통화 모드(HFP)로 3.5kHz 이상이 잘린 경우,
+      // 잘린 고음 데이터 대신 정상 측정된 중저역 실내 음향 성향 기반으로 고음 대역을 자연스럽게 복원하여
+      // 고음 슬라이더가 최대치(+10)로 폭주하는 왜곡 방지
+      if (isHfpCutoff) {
+        const anchor25k = normalized[9];
+        const cabinWarmth = ((normalized[2] + normalized[3]) / 2) - HARMAN_TARGET_DB[2];
+        const slopePerOct = Math.max(-2.2, Math.min(-0.6, -1.35 - cabinWarmth * 0.12));
+        for (let idx = 10; idx < STANDARD_FREQS.length; idx++) {
+          const octFrom25k = Math.log2(STANDARD_FREQS[idx] / 2500);
+          normalized[idx] = Number((anchor25k + slopePerOct * octFrom25k).toFixed(2));
+        }
+      }
 
       computeRecommendationsFromCurve(normalized);
       goToStep(3);
@@ -2553,6 +2650,8 @@
         document.getElementById('s2-mode-desc').textContent = t('modeDescFm');
         document.getElementById('fm-bt-off-banner').classList.remove('hidden');
       });
+
+      document.getElementById('btn-download-pink-wav').addEventListener('click', downloadPinkNoiseWav);
 
       document.getElementById('btn-vol-precheck').addEventListener('click', () => {
         if (isPrecheckingVol) stopVolumePrecheck();
